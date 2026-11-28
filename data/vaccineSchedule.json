@@ -1,0 +1,26 @@
+{
+  "kaynak": "T.C. Sağlık Bakanlığı Genişletilmiş Bağışıklama Programı (GBP) Ulusal Çocukluk Dönemi Aşı Takvimi — Resmi takvim güncellemeleri hekimce doğrulanmalıdır.",
+  "son_dogrulama": "2026-11-01",
+  "surum": "2026.11-TR-GBP-v1",
+  "asilar": [
+    { "id": "hepb_1", "asi_adi": "Hepatit B", "doz_sirasi": "1. Doz", "hedef_ay": 0, "gecikme_esik_ay": 1, "telafi_notu": "Hekim kararı: En kısa sürede 1. doz yapılır, 2. doz en az 4 hafta sonra planlanır." },
+    { "id": "hepb_2", "asi_adi": "Hepatit B", "doz_sirasi": "2. Doz", "hedef_ay": 1, "gecikme_esik_ay": 2, "telafi_notu": "Hekim kararı: 1. dozdan en az 4 hafta sonra uygulanır." },
+    { "id": "bcg_1", "asi_adi": "BCG (Verem)", "doz_sirasi": "Tek Doz", "hedef_ay": 2, "gecikme_esik_ay": 3, "telafi_notu": "Hekim kararı: 3. aydan itibaren geciken vakalarda PPD (tüberkülin deri testi) kontrolüyle uygulanır." },
+    { "id": "dabt_ipa_hib_1", "asi_adi": "DaBT-İPA-Hib (Beşli Karma)", "doz_sirasi": "1. Doz", "hedef_ay": 2, "gecikme_esik_ay": 3, "telafi_notu": "Hekim kararı: Geciken doz en az 4 hafta aralıklarla telafi şemasına alınır." },
+    { "id": "kpa_1", "asi_adi": "KPA (Konjuge Pnömokok)", "doz_sirasi": "1. Doz", "hedef_ay": 2, "gecikme_esik_ay": 3, "telafi_notu": "Hekim kararı: Başlangıç yaşına göre KPA telafi doz sayısı belirlenir." },
+    { "id": "dabt_ipa_hib_2", "asi_adi": "DaBT-İPA-Hib (Beşli Karma)", "doz_sirasi": "2. Doz", "hedef_ay": 4, "gecikme_esik_ay": 5, "telafi_notu": "Hekim kararı: Bir önceki dozdan en az 4 hafta sonra uygulanır." },
+    { "id": "kpa_2", "asi_adi": "KPA (Konjuge Pnömokok)", "doz_sirasi": "2. Doz", "hedef_ay": 4, "gecikme_esik_ay": 5, "telafi_notu": "Hekim kararı: 1. dozdan en az 4–8 hafta sonra uygulanır." },
+    { "id": "hepb_3", "asi_adi": "Hepatit B", "doz_sirasi": "3. Doz", "hedef_ay": 6, "gecikme_esik_ay": 7, "telafi_notu": "Hekim kararı: 1. dozdan en az 16 hafta ve 2. dozdan en az 8 hafta sonra uygulanır (24. haftadan önce yapılmaz)." },
+    { "id": "dabt_ipa_hib_3", "asi_adi": "DaBT-İPA-Hib (Beşli Karma)", "doz_sirasi": "3. Doz", "hedef_ay": 6, "gecikme_esik_ay": 7, "telafi_notu": "Hekim kararı: 2. dozdan en az 4 hafta sonra uygulanır." },
+    { "id": "opa_1", "asi_adi": "OPA (Oral Polio)", "doz_sirasi": "1. Doz", "hedef_ay": 6, "gecikme_esik_ay": 7, "telafi_notu": "Hekim kararı: En az 2 İPA dozu tamamlandıktan sonra uygulanır; akut ağır ishalde ek doz/erteleme değerlendirilir." },
+    { "id": "kpa_rapel", "asi_adi": "KPA (Konjuge Pnömokok)", "doz_sirasi": "Pekiştirme Dozu", "hedef_ay": 12, "gecikme_esik_ay": 13, "telafi_notu": "Hekim kararı: Son primer dozdan en az 8 hafta sonra uygulanır." },
+    { "id": "kkk_1", "asi_adi": "KKK (Kızamık-Kızamıkçık-Kabakulak)", "doz_sirasi": "1. Doz", "hedef_ay": 12, "gecikme_esik_ay": 13, "telafi_notu": "Hekim kararı: İlk fırsatta uygulanır (salgın riskinde 9. ayda ek doz değerlendirilebilir)." },
+    { "id": "sucicegi_1", "asi_adi": "Suçiçeği", "doz_sirasi": "1. Doz", "hedef_ay": 12, "gecikme_esik_ay": 13, "telafi_notu": "Hekim kararı: İlk fırsatta uygulanır." },
+    { "id": "dabt_ipa_hib_rapel", "asi_adi": "DaBT-İPA-Hib (Beşli Karma)", "doz_sirasi": "Pekiştirme Dozu", "hedef_ay": 18, "gecikme_esik_ay": 19, "telafi_notu": "Hekim kararı: 3. dozdan en az 6 ay sonra uygulanır." },
+    { "id": "opa_2", "asi_adi": "OPA (Oral Polio)", "doz_sirasi": "2. Doz", "hedef_ay": 18, "gecikme_esik_ay": 19, "telafi_notu": "Hekim kararı: 1. OPA dozundan en az 4 hafta sonra uygulanır." },
+    { "id": "hepa_1", "asi_adi": "Hepatit A", "doz_sirasi": "1. Doz", "hedef_ay": 18, "gecikme_esik_ay": 19, "telafi_notu": "Hekim kararı: İlk fırsatta uygulanır." },
+    { "id": "hepa_2", "asi_adi": "Hepatit A", "doz_sirasi": "2. Doz", "hedef_ay": 24, "gecikme_esik_ay": 25, "telafi_notu": "Hekim kararı: 1. dozdan en az 6 ay sonra uygulanır." },
+    { "id": "kkk_2", "asi_adi": "KKK (Kızamık-Kızamıkçık-Kabakulak)", "doz_sirasi": "2. Doz", "hedef_ay": 48, "gecikme_esik_ay": 50, "telafi_notu": "Hekim kararı: 48. ayda pekiştirme dozu uygulanır." },
+    { "id": "dabt_ipa_48", "asi_adi": "DaBT-İPA (Dörtlü Karma)", "doz_sirasi": "Pekiştirme Dozu", "hedef_ay": 48, "gecikme_esik_ay": 50, "telafi_notu": "Hekim kararı: 48. ayda pekiştirme dozu uygulanır." }
+  ]
+}

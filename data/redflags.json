@@ -1,0 +1,81 @@
+{
+  "surum": "2026.11-TR-REDFLAGS-v1",
+  "kaynak": "WHO Pocket Book of Hospital Care for Children / T.C. Sağlık Bakanlığı Pediatrik Acil Triyaj Rehberi / ESPGHAN Akut Gastroenterit Rehberi",
+  "son_dogrulama": "2026-11-01",
+  "hekim_dogrulama_notu": "Klinik karar destek kuralları sorumlu çocuk sağlığı ve hastalıkları uzmanı tarafından periyodik olarak doğrulanmalıdır.",
+  "kurallar": [
+    {
+      "id": "RF_YAS_3AY_ALTI_ATES",
+      "baslik": "<3 Ay Bebekte Ateş (≥38,0 °C)",
+      "kategori": "yenidogan_sut_cocugu_sepsis",
+      "aciliyet": "kritik",
+      "maks_yas_gun": 90,
+      "tetikleyiciler": ["ates_38_ustu", "ates_oykusu_3ay_alti"],
+      "aciklama": "3 ayın altındaki bebekte ateş (≥38,0 °C) ciddi bakteriyel enfeksiyon / sepsis açısından yüksek risklidir.",
+      "oneri": "Acil yüz yüze pediatrik değerlendirme, sepsis/enfeksiyon tetkikleri ve yakın izlem gerekir; OTC ile evde bekleme önerilmez."
+    },
+    {
+      "id": "RF_DEHIDRATASYON",
+      "baslik": "Orta / Ağır Dehidratasyon Bulguları",
+      "kategori": "hidrasyon",
+      "aciliyet": "kritik",
+      "tetikleyiciler": ["dehidratasyon", "cokuk_fontanel", "gozyasi_yok", "kuru_mukoza", "kdz_uzamis", "turgor_azaldi"],
+      "aciklama": "Azalmış cilt turgoru, çökük fontanel, gözyaşı yokluğu, kuru mukoza veya uzamış kapiller dolum zamanı (>2 sn) klinik dehidratasyon göstergesidir.",
+      "oneri": "WHO/CDS dehidratasyon skorlaması yapılmalı, oral/parenteral rehidratasyon planı hekim gözetiminde hemen başlatılmalıdır."
+    },
+    {
+      "id": "RF_KANLI_DISKI",
+      "baslik": "Kanlı Dışkı (Dizanteriform / İnvazif İshal veya İnvajinasyon Riski)",
+      "kategori": "gastrointestinal",
+      "aciliyet": "kritik",
+      "tetikleyiciler": ["kanli_diski", "gaitada_eritrosit_bol"],
+      "aciklama": "Bebekte kanlı dışkı; invazif bakteriyel enterit (Shigella, Salmonella, Campylobacter), inek sütü protein proktokoliti veya invajinasyon açısından acil değerlendirme gerektirir.",
+      "oneri": "Gaita mikroskopisi/kültürü, karın muayenesi ve yakın hidrasyon takibi gereklidir; OTC ile bekleme önerilmez."
+    },
+    {
+      "id": "RF_MUKUSLU_LOKOSITLI_ISHAL",
+      "baslik": "Mukuslu İshal ve Gaita Mikroskopisinde Lökosit Pozitifliği",
+      "kategori": "enflamatuvar_enterit",
+      "aciliyet": "yuksek",
+      "tetikleyiciler": ["mukuslu_ishal_ve_lokosit", "gaitada_bol_lokosit"],
+      "aciklama": "Mukuslu dışkı ile birlikte gaita mikroskopisinde bol lökosit saptanması mukozal enflamasyon / invazif bakteriyel enterit veya antibiyotik ilişkili kolit olasılığını güçlendirir.",
+      "oneri": "OTC ile bekleme önerilmez – hekim değerlendirmesi, dışkı kültürü planı ve hidrasyon takibi gerekir."
+    },
+    {
+      "id": "RF_LETARJI_BILINC",
+      "baslik": "Letarji / Uykuya Eğilim / Emme Reddi",
+      "kategori": "norolojik_genel",
+      "aciliyet": "kritik",
+      "tetikleyiciler": ["letarji", "bilinc_degisikligi", "emme_reddi", "uyandirilamama"],
+      "aciklama": "Bebekte letarji, hipoaktivite veya beslenmeyi tamamen reddetme ağır dehidratasyon, hipoglisemi veya sepsis bulgusu olabilir.",
+      "oneri": "Acil serviste vital bulgu, kan şekeri ve sıvı resüsitasyonu değerlendirmesi gerekir."
+    },
+    {
+      "id": "RF_SAFRALI_KUSMA",
+      "baslik": "Safralı (Yeşil) veya Fışkırır Tarzda Kusma",
+      "kategori": "cerrahi_akut_karin",
+      "aciliyet": "kritik",
+      "tetikleyiciler": ["safrali_kusma", "yesil_kusma"],
+      "aciklama": "Bebekte safralı kusma malrotasyon/volvulus veya intestinal obstrüksiyon aksi kanıtlanana kadar cerrahi acildir.",
+      "oneri": "Oral alım kesilmeli, acil çocuk cerrahisi ve görüntüleme değerlendirmesi yapılmalıdır."
+    },
+    {
+      "id": "RF_IDRAR_AZALMASI",
+      "baslik": "İdrar Çıkışında Belirgin Azalma / Oligüri (<4 ıslak bez/24 saat)",
+      "kategori": "renal_hidrasyon",
+      "aciliyet": "yuksek",
+      "tetikleyiciler": ["idrar_azalmasi", "kuru_bez_6_saat"],
+      "aciklama": "Son 6–8 saatte idrar çıkışı olmaması veya 24 saatte bez sayısının belirgin azalması dehidratasyon ve prerenal etkilenme açısından uyarıcıdır.",
+      "oneri": "Hekim değerlendirmesi, tartı kontrolü ve yakın rehidratasyon izlemi gerekir."
+    },
+    {
+      "id": "RF_YUKSEK_ATES",
+      "baslik": "Yüksek / Dirençli Ateş (≥39,0 °C)",
+      "kategori": "enfeksiyon",
+      "aciliyet": "yuksek",
+      "tetikleyiciler": ["yuksek_ates_39"],
+      "aciklama": "Süt çocuğunda ≥39,0 °C ateş bakteriyemi, İYE veya invazif bakteriyel enfeksiyon riskini artırır.",
+      "oneri": "Hekim muayenesi ve odak araştırması önerilir; yalnızca OTC antipiretik ile izlem uygun değildir."
+    }
+  ]
+}

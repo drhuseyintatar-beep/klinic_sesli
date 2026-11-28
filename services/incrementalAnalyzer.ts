@@ -1,0 +1,220 @@
+import { normalizeClinicalTranscript } from '../shared/piiMasker';
+import { EncounterState, PatientFormInput } from '../shared/types';
+import { resolveWeightAndAge } from '../utils/weightAgeResolver';
+
+export function createInitialEncounterState(
+  form: PatientFormInput = {},
+  encounterId = `ENC-${Date.now()}`
+): EncounterState {
+  const weightAge = resolveWeightAndAge({ transcript: '', form });
+  return {
+    encounterId,
+    tarihIso: new Date().toISOString().slice(0, 10),
+    rawTranscript: '',
+    normalizedTranscript: '',
+    normalizations: [],
+    form,
+    weightAge,
+    extractedSymptoms: [],
+    extractedDuration: 'Belirtilmedi',
+    extractedPriorMeds: [...(form.oncekiIlaclar ?? [])],
+    extractedExamFindings: {},
+    extractedLabFindings: form.laboratuvarNotu ? [form.laboratuvarNotu] : [],
+    hasOtitisHistory: false,
+    hasBloodyStool: false,
+    hasMucoidStool: false,
+    hasStoolLeukocytes: false,
+    hasFever: false,
+    hasDehydrationSigns: false,
+    hasLethargy: false,
+    hasBiliousVomiting: false,
+    incrementalChunksProcessed: 0,
+  };
+}
+
+/**
+ * Canlı ses akışı sırasında (~25 sn'de bir veya cümle sonunda) artımlı çıkarım yapar
+ * ve sonuçları ortak "durum nesnesi"nde (EncounterState) biriktirir.
+ * Dökümde olmayan hiçbir veriyi uydurmaz.
+ */
+export function ingestTranscriptChunk(
+  prevState: EncounterState,
+  chunkText: string,
+  options?: {
+    preferredConflictSource?: 'SESTEN' | 'FORMDAN';
+    doctorManualWeightKg?: number;
+  }
+): EncounterState {
+  const combinedRaw = prevState.rawTranscript
+    ? `${prevState.rawTranscript.trim()} ${chunkText.trim()}`.trim()
+    : chunkText.trim();
+
+  const { normalizedText, normalizations } =
+    normalizeClinicalTranscript(combinedRaw);
+  const lower = normalizedText.toLowerCase();
+
+  const weightAge = resolveWeightAndAge({
+    transcript: normalizedText,
+    form: prevState.form,
+    preferredConflictSource: options?.preferredConflictSource,
+    doctorManualWeightKg: options?.doctorManualWeightKg,
+  });
+
+  // Süre çıkarımı ("3 gündür", "2 saattir", "5 gündür devam eden")
+  let extractedDuration = prevState.form.sikayetSuresi ?? 'Belirtilmedi';
+  const durMatch = lower.match(/(\d+\s*(?:gündür|gün|saattir|saat|haftadır|hafta))/);
+  if (durMatch) {
+    extractedDuration = durMatch[1];
+  }
+
+  // Şikayet çıkarımı
+  const symptoms = new Set<string>(prevState.extractedSymptoms);
+  if (lower.includes('mukuslu ishal') || (lower.includes('mukus') && lower.includes('ishal'))) {
+    symptoms.add('Mukuslu ishal');
+  } else if (lower.includes('ishal') || lower.includes('sulu dışkı') || lower.includes('sulu kaka')) {
+    symptoms.add('İshal');
+  }
+  if (lower.includes('kanlı dışkı') || lower.includes('kanlı ishal') || lower.includes('gaitada kan')) {
+    symptoms.add('Kanlı dışkı');
+  }
+  if (
+    lower.includes('ateş') &&
+    !lower.includes('ateşi yok') &&
+    !lower.includes('ateş yok')
+  ) {
+    symptoms.add('Ateş');
+  }
+  if (
+    lower.includes('kusma') &&
+    !lower.includes('kusma yok') &&
+    !lower.includes('kusması yok')
+  ) {
+    symptoms.add('Kusma');
+  }
+  if (lower.includes('otit') || lower.includes('kulak enfeksiyonu') || lower.includes('orta kulak')) {
+    symptoms.add('Akut otitis media öyküsü');
+  }
+  if (prevState.form.anaSikayet) {
+    symptoms.add(prevState.form.anaSikayet);
+  }
+
+  // Önceki ilaçlar çıkarımı
+  const priorMeds = new Set<string>(prevState.form.oncekiIlaclar ?? []);
+  const medCandidates = [
+    'seftriakson',
+    'amoksisilin-klavulanat',
+    'amoksisilin',
+    'azitromisin',
+    'sefiksim',
+    'parasetamol',
+    'ibuprofen',
+  ];
+  for (const med of medCandidates) {
+    if (lower.includes(med)) {
+      // Dökümde süreyle birlikte geçiyorsa not et ("3 gündür seftriakson")
+      const medCtxMatch = lower.match(
+        new RegExp(`(\\d+\\s*gündür\\s+)?${med}`, 'i')
+      );
+      priorMeds.add(medCtxMatch ? medCtxMatch[0].trim() : med);
+    }
+  }
+
+  // Laboratuvar bulguları çıkarımı (yalnızca dökümde geçenler!)
+  const labs = new Set<string>(prevState.form.laboratuvarNotu ? [prevState.form.laboratuvarNotu] : []);
+  const hasStoolLeukocytes =
+    (lower.includes('gaita') || lower.includes('dışkı') || lower.includes('mikroskopi')) &&
+    lower.includes('lökosit') &&
+    !lower.includes('lökosit yok') &&
+    !lower.includes('lökosit görülmedi');
+
+  if (hasStoolLeukocytes) {
+    if (lower.includes('bol lökosit')) {
+      labs.add('Gaita mikroskopisinde bol lökosit');
+    } else {
+      labs.add('Gaita mikroskopisinde lökosit pozitifliği');
+    }
+  }
+  if (lower.includes('bol eritrosit') || lower.includes('eritrosit pozitif')) {
+    labs.add('Gaita mikroskopisinde eritrosit pozitifliği');
+  }
+
+  // Dökümde açıkça geçen muayene bulguları
+  const examFindings: Record<string, string> = { ...prevState.extractedExamFindings };
+  if (lower.includes('genel durumu iyi')) {
+    examFindings.aktivite = 'Genel durumu iyi (dökümden)';
+  }
+  if (lower.includes('letarjik') || lower.includes('uykuya meyilli')) {
+    examFindings.aktivite = 'Letarjik / uykuya meyilli (dökümden)';
+  }
+  if (lower.includes('ağız kuruluğu') || lower.includes('mukoza kuru')) {
+    examFindings.mukoza = 'Kuru mukoza (dökümden)';
+  }
+  if (lower.includes('fontanel çökük') || lower.includes('bıngıldak çökük')) {
+    examFindings.fontanel = 'Çökük fontanel (dökümden)';
+  }
+  const atesDegMatch = lower.match(/ateş(?:i)?\s*(\d{2}(?:[.,]\d)?)\s*(?:derece|°c)?/);
+  if (atesDegMatch) {
+    examFindings.ates = `${atesDegMatch[1]} °C (dökümden)`;
+  }
+
+  const hasOtitisHistory =
+    lower.includes('otit') ||
+    lower.includes('orta kulak') ||
+    lower.includes('kulak iltihabı');
+
+  const hasBloodyStool =
+    (lower.includes('kanlı') && (lower.includes('ishal') || lower.includes('dışkı') || lower.includes('kaka'))) ||
+    lower.includes('gaitada kan');
+
+  const hasMucoidStool =
+    lower.includes('mukuslu') || lower.includes('sümüksü');
+
+  const hasFever =
+    (prevState.form.vitalBulgular?.atesC !== undefined &&
+      prevState.form.vitalBulgular.atesC >= 38.0) ||
+    (lower.includes('ateş') &&
+      !lower.includes('ateşi yok') &&
+      !lower.includes('ateş yok'));
+
+  const hasDehydrationSigns =
+    lower.includes('dehidratasyon') ||
+    lower.includes('ağız kuruluğu') ||
+    lower.includes('mukoza kuru') ||
+    lower.includes('gözyaşı yok') ||
+    lower.includes('fontanel çökük') ||
+    lower.includes('turgor azalmış') ||
+    lower.includes('idrarı azaldı') ||
+    lower.includes('bez sayısı azaldı');
+
+  const hasLethargy =
+    lower.includes('letarji') ||
+    lower.includes('letarjik') ||
+    lower.includes('uyandırılamıyor') ||
+    lower.includes('emmiyor') ||
+    lower.includes('emme reddi');
+
+  const hasBiliousVomiting =
+    lower.includes('safralı kusma') || lower.includes('yeşil kusma');
+
+  return {
+    ...prevState,
+    rawTranscript: combinedRaw,
+    normalizedTranscript: normalizedText,
+    normalizations,
+    weightAge,
+    extractedSymptoms: Array.from(symptoms),
+    extractedDuration,
+    extractedPriorMeds: Array.from(priorMeds),
+    extractedExamFindings: examFindings,
+    extractedLabFindings: Array.from(labs),
+    hasOtitisHistory,
+    hasBloodyStool,
+    hasMucoidStool,
+    hasStoolLeukocytes,
+    hasFever,
+    hasDehydrationSigns,
+    hasLethargy,
+    hasBiliousVomiting,
+    incrementalChunksProcessed: prevState.incrementalChunksProcessed + 1,
+  };
+}

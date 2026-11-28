@@ -1,0 +1,431 @@
+{
+  "surum": "2026.11-TR-OTC-v1",
+  "kaynak": "TİTCK Kısa Ürün Bilgisi (KÜB) / Kullanma Talimatı (KT) ve Türkiye Pediatrik Destek Rehberleri",
+  "son_dogrulama": "2026-11-01",
+  "hekim_dogrulama_notu": "Ticari ürün adları örnek amaçlıdır, eşdeğerleri bulunabilir; ruhsat ve satış durumları sorumlu hekim/eczacı tarafından güncel TİTCK listesiyle doğrulanmalıdır.",
+  "urunler": [
+    {
+      "id": "otc_ors_hipoosmolar",
+      "etkin_madde": "Oral Rehidratasyon Tuzları (Hipoosmolar ORS – Glukoz + Elektrolitler)",
+      "kategori": "Oral Rehidratasyon Solüsyonu (ORS)",
+      "ticari_urun_ornekleri": ["Ge-Oral Toz Saşe", "Pedialyte Oral Çözelti"],
+      "formlar": [
+        {
+          "form_id": "ors_sase_200ml",
+          "ad": "200 mL Kaynatılmış Ilıtılmış Suda Çözünen Toz Saşe (veya Hazır Çözelti)",
+          "tip": "sase",
+          "konsantrasyon_etiketi": "1 saşe / 200 mL su (her sulu dışkı sonrası 10 mL/kg)",
+          "olcek_adimi_ml": 5,
+          "ambalaj_ml": 200
+        }
+      ],
+      "endikasyonlar": ["Akut ishalde sıvı ve elektrolit kaybının yerine konması", "Hafif-orta dehidratasyon önleme"],
+      "min_yas_gun": 0,
+      "min_yas_etiketi": "Doğumdan itibaren (hekim yönlendirmesiyle)",
+      "doz_tipi": "sase_plani",
+      "mg_kg_doz": 10,
+      "sabit_doz_ml": 60,
+      "sabit_doz_aciklama": "Her sulu dışkı sonrası yaklaşık 10 mL/kg (6 ay altı bebekte ~50–65 mL) küçük yudumlarla/kaşıkla verilir.",
+      "gunluk_siklik": 4,
+      "sure_siniri_gun": 5,
+      "kontrendikasyonlar": ["Safralı/durdurulamayan kusma", "İleus / bağırsak tıkanıklığı", "Ağır şok/letarji (IV sıvı gerekir)"],
+      "etkilesimler": [],
+      "hekime_basvur_esikleri": [
+        "6 saatten uzun idrar çıkışı olmaması veya bez sayısının yarıya düşmesi",
+        "Dışkıda kan görülmesi, ateşin 38,5 °C üzerine çıkması",
+        "Bebeğin sıvıyı alamaması, tekrarlayan kusma veya uykuya meyil"
+      ],
+      "ruhsat_satis_durumu": "reçetesiz",
+      "engelli": false,
+      "destek_tedavi_kirmizi_bayrakta_not_olabilir": true,
+      "aile_bilgilendirme": {
+        "ne_zaman_baslanir": "İshal başladığında her sulu dışkılama sonrasında hemen başlanır; anne sütü kesilmeden devam edilir.",
+        "kac_gun_kullanilir": "Sulu dışkılama düzelene kadar genellikle 3–5 gün kullanılır.",
+        "doktora_donus_durumlari": "Ağız kuruluğu, gözyaşında azalma, bıngıldakta çöküklük, kanlı kaka, yüksek ateş veya emmeme gelişirse derhal doktora başvurunuz.",
+        "olcu_kabi_uyarisi": "Saşeyi yalnızca kutuda belirtilen tam miktarda (200 mL) kaynatılmış ılıtılmış içme suyuyla hazırlayınız; meyve suyu veya süt ile karıştırmayınız."
+      },
+      "son_dogrulama_tarihi": "2026-11-01",
+      "kaynak": "TİTCK/KÜB-KT ve WHO Hipoosmolar ORS Rehberi"
+    },
+    {
+      "id": "otc_probiyotik_sboulardii_lgg",
+      "etkin_madde": "Saccharomyces boulardii CNCM I-745 veya Lactobacillus rhamnosus GG",
+      "kategori": "Pediatrik Probiyotik Destek",
+      "ticari_urun_ornekleri": ["Reflor 250 mg Saşe", "Maflor Damla/Saşe", "Kaleidon Damla/Saşe"],
+      "formlar": [
+        {
+          "form_id": "probiyotik_damla_sase",
+          "ad": "Pediatrik Damla / Saşe (1 Doz = 1 Saşe veya 5–6 Damla)",
+          "tip": "sase",
+          "konsantrasyon_etiketi": "Günde 1 saşe / 1 standart pediatrik doz",
+          "olcek_adimi_ml": 1
+        }
+      ],
+      "endikasyonlar": ["Antibiyotikle ilişkili ishal desteği", "Akut gastroenterit süresini kısaltmaya yardımcı destek"],
+      "min_yas_gun": 0,
+      "min_yas_etiketi": "Süt çocuklarında uygun damla/saşe formuyla",
+      "doz_tipi": "sabit_ml",
+      "sabit_doz_ml": 1,
+      "sabit_doz_aciklama": "Günde 1 saşe veya damla formunda üretici ölçeğiyle 1 porsiyon (ılık su/anne sütü ile, çok sıcak sıvıyla karıştırılmadan).",
+      "gunluk_siklik": 1,
+      "sure_siniri_gun": 7,
+      "kontrendikasyonlar": ["Santral venöz kateter varlığı (S. boulardii fungemi riski)", "Ağır immün yetmezlik"],
+      "etkilesimler": ["Sistemik oral antifungal ilaçlar (S. boulardii etkisini azaltır)"],
+      "hekime_basvur_esikleri": [
+        "48–72 saat içinde ishal sıklığında azalma olmaması",
+        "Kanlı dışkı, yüksek ateş veya karın şişliği gelişmesi"
+      ],
+      "ruhsat_satis_durumu": "reçetesiz",
+      "engelli": false,
+      "destek_tedavi_kirmizi_bayrakta_not_olabilir": true,
+      "aile_bilgilendirme": {
+        "ne_zaman_baslanir": "İshal veya antibiyotik ilişkili bağırsak düzensizliği başladığında günde 1 kez başlanır.",
+        "kac_gun_kullanilir": "5–7 gün süreyle kullanılır.",
+        "doktora_donus_durumlari": "Ateş, kanlı dışkı, kusma veya halsizlik artarsa beklemeden hekiminize başvurunuz.",
+        "olcu_kabi_uyarisi": "Canlı mikroorganizma içerdiğinden 50 °C üzerindeki sıcak yiyecek/içeceklerle karıştırmayınız."
+      },
+      "son_dogrulama_tarihi": "2026-11-01",
+      "kaynak": "TİTCK/KÜB-KT ve ESPGHAN Pediatrik Probiyotik Çalışma Grubu"
+    },
+    {
+      "id": "otc_bariyer_pisik_kremi",
+      "etkin_madde": "Çinko Oksit + Dekspantenol (Bariyer Krem)",
+      "kategori": "Bebek Cildi Bariyer / Pişik Kremi",
+      "ticari_urun_ornekleri": ["Bepanthol Baby Pişik Önleyici Merhem", "Sudocrem Bebek Bakım Kremi", "Desitin Krem"],
+      "formlar": [
+        {
+          "form_id": "bariyer_krem_topikal",
+          "ad": "Topikal Merhem / Bariyer Krem",
+          "tip": "krem",
+          "konsantrasyon_etiketi": "Haricen ince tabaka",
+          "olcek_adimi_ml": 1
+        }
+      ],
+      "endikasyonlar": ["İshale bağlı bez bölgesi tahrişi (perianal dermatit) önleme ve cilt bariyeri koruma"],
+      "min_yas_gun": 0,
+      "min_yas_etiketi": "Yenidoğandan itibaren",
+      "doz_tipi": "topikal",
+      "sabit_doz_aciklama": "Her bez değişiminde ılık suyla temizlenip kurulanan bez bölgesine ince bir tabaka halinde uygulanır.",
+      "gunluk_siklik": 4,
+      "sure_siniri_gun": 7,
+      "kontrendikasyonlar": ["İçeriğindeki lanolin/yardımcı maddelere aşırı duyarlılık", "Açık enfekte/akıntılı yara"],
+      "etkilesimler": [],
+      "hekime_basvur_esikleri": [
+        "Bez bölgesinde uydu püstüller (mantar enfeksiyonu şüphesi), açık yara veya kanama gelişmesi"
+      ],
+      "ruhsat_satis_durumu": "reçetesiz",
+      "engelli": false,
+      "destek_tedavi_kirmizi_bayrakta_not_olabilir": true,
+      "aile_bilgilendirme": {
+        "ne_zaman_baslanir": "Sık dışkılama döneminde her bez değişiminde koruyucu olarak uygulanır.",
+        "kac_gun_kullanilir": "İshal ve kızarıklık düzelene kadar 5–7 gün uygulanabilir.",
+        "doktora_donus_durumlari": "Kızarıklık yayılır, su toplar veya 3 günde gerilemezse doktora danışınız.",
+        "olcu_kabi_uyarisi": "Yalnızca dıştan bez bölgesine sürülür; alkollü ıslak mendil yerine ılık su ve pamuk tercih ediniz."
+      },
+      "son_dogrulama_tarihi": "2026-11-01",
+      "kaynak": "TİTCK Kozmetik/Tıbbi Cihaz/KÜB-KT Bildirimleri"
+    },
+    {
+      "id": "otc_parasetamol_suspansiyon",
+      "etkin_madde": "Parasetamol",
+      "kategori": "Antipiretik / Analjezik",
+      "ticari_urun_ornekleri": ["Calpol Süspansiyon 120 mg/5 mL", "Parol Pediatrik Süspansiyon 120 mg/5 mL"],
+      "formlar": [
+        {
+          "form_id": "otc_para_120_5",
+          "ad": "Pediatrik Oral Süspansiyon 120 mg / 5 mL",
+          "tip": "suspansiyon",
+          "konsantrasyon_mg_ml": 24,
+          "konsantrasyon_etiketi": "120 mg/5 mL",
+          "olcek_adimi_ml": 0.5,
+          "ambalaj_ml": 150
+        }
+      ],
+      "endikasyonlar": ["≥3 ay bebeklerde ateş (≥38,5 °C huzursuzlukla birlikte) veya hafif ağrı kontrolü"],
+      "min_yas_gun": 90,
+      "min_yas_etiketi": "≥3 ay (<3 ay ateş doğrudan acil hekim değerlendirmesi gerektirir)",
+      "doz_tipi": "mg_kg_doz",
+      "mg_kg_doz": [10, 15],
+      "gunluk_siklik": 4,
+      "maks_tek_doz_mg": 500,
+      "maks_gunluk_doz_mg": 2000,
+      "sure_siniri_gun": 3,
+      "kontrendikasyonlar": ["<3 ay rutin ateş kullanımı (hekim görmeden)", "Karaciğer yetmezliği", "Başka parasetamol içeren ilaçla eşzamanlı kullanım"],
+      "etkilesimler": ["parasetamol_receteli", "varfarin"],
+      "hekime_basvur_esikleri": [
+        "Ateşin 48–72 saatten uzun sürmesi veya 39 °C üzerine çıkması",
+        "Ateşe döküntü, ense sertliği, inleme veya uykuya meyil eşlik etmesi"
+      ],
+      "ruhsat_satis_durumu": "eczacı önerisi",
+      "engelli": false,
+      "aile_bilgilendirme": {
+        "ne_zaman_baslanir": "Ateş ≥38,5 °C olduğunda ve bebeğin huzursuzluğu varsa en erken 6 saat arayla verilir.",
+        "kac_gun_kullanilir": "Hekime danışılmadan en fazla 2–3 gün kullanılır.",
+        "doktora_donus_durumlari": "Ateş düşmüyor, 48 saati aşıyor veya genel durum bozuluyorsa hekiminize başvurunuz.",
+        "olcu_kabi_uyarisi": "Yemek kaşığı KULLANMAYINIZ; kutudan çıkan dereceli enjektör/ölçekle tam mL ölçünüz. Aynı anda başka ateş düşürücü vermeyiniz."
+      },
+      "son_dogrulama_tarihi": "2026-11-01",
+      "kaynak": "TİTCK/KÜB-KT"
+    },
+    {
+      "id": "otc_ibuprofen_suspansiyon",
+      "etkin_madde": "İbuprofen",
+      "kategori": "Antipiretik / Analjezik (≥6 Ay ve Hidrate Hastada)",
+      "ticari_urun_ornekleri": ["Dolven Pediatrik Şurup 100 mg/5 mL", "Pedifen Pediatrik Şurup 100 mg/5 mL"],
+      "formlar": [
+        {
+          "form_id": "otc_ibu_100_5",
+          "ad": "Pediatrik Oral Süspansiyon 100 mg / 5 mL",
+          "tip": "suspansiyon",
+          "konsantrasyon_mg_ml": 20,
+          "konsantrasyon_etiketi": "100 mg/5 mL",
+          "olcek_adimi_ml": 0.5,
+          "ambalaj_ml": 100
+        }
+      ],
+      "endikasyonlar": ["≥6 ay ve dehidratasyonu OLMAYAN çocuklarda ateş/ağrı"],
+      "min_yas_gun": 180,
+      "min_yas_etiketi": "≥6 ay ve yeterli sıvı alımı/hidrasyon varken",
+      "doz_tipi": "mg_kg_doz",
+      "mg_kg_doz": [5, 10],
+      "gunluk_siklik": 3,
+      "maks_tek_doz_mg": 400,
+      "maks_gunluk_doz_mg": 1200,
+      "sure_siniri_gun": 3,
+      "dehidratasyonda_kontrendike": true,
+      "kontrendikasyonlar": [
+        "<6 ay bebekler",
+        "İshal/kusma/dehidratasyon varlığı (akut böbrek hasarı riski!)",
+        "GIS kanama veya kanlı dışkı",
+        "Suçiçeği enfeksiyonu"
+      ],
+      "etkilesimler": ["diger_nsaii", "antikoagulanlar", "kortikosteroidler"],
+      "hekime_basvur_esikleri": [
+        "İdrar miktarında azalma, kusma, karın ağrısı veya siyah/kanlı dışkı"
+      ],
+      "ruhsat_satis_durumu": "eczacı önerisi",
+      "engelli": false,
+      "aile_bilgilendirme": {
+        "ne_zaman_baslanir": "Yalnızca 6 aydan büyük ve sıvı kaybı olmayan çocukta tok karnına 6–8 saat arayla verilir.",
+        "kac_gun_kullanilir": "En fazla 3 gün kullanılır.",
+        "doktora_donus_durumlari": "İshal/kusma başlarsa veya idrar azalırsa ilacı kesip doktora başvurunuz.",
+        "olcu_kabi_uyarisi": "Yalnızca kutudaki ölçekli enjektör ile mL ölçerek veriniz."
+      },
+      "son_dogrulama_tarihi": "2026-11-01",
+      "kaynak": "TİTCK/KÜB-KT (Dehidratasyonda NSAİİ akut böbrek hasarı uyarısı)"
+    },
+    {
+      "id": "otc_serum_fizyolojik",
+      "etkin_madde": "İzotonik Sodyum Klorür (%0,9 NaCl)",
+      "kategori": "Serum Fizyolojik / Burun Yıkama",
+      "ticari_urun_ornekleri": ["Gifrer Fizyolojik Serum Flakon", "Sterimar Baby İzotonik Sprey", "Tonimer Baby"],
+      "formlar": [
+        {
+          "form_id": "sf_flakon_5ml",
+          "ad": "Tek Dozluk Steril Flakon 5 mL / Bebek Nazal Sprey",
+          "tip": "sprey",
+          "konsantrasyon_etiketi": "%0,9 NaCl izotonik",
+          "olcek_adimi_ml": 1
+        }
+      ],
+      "endikasyonlar": ["Burun tıkanıklığı açma, emzirme öncesi nazal temizlik, otit eşlik eden üst solunum yolu konjesyonu"],
+      "min_yas_gun": 0,
+      "min_yas_etiketi": "Yenidoğandan itibaren",
+      "doz_tipi": "damla",
+      "sabit_doz_aciklama": "Beslenme ve uyku öncesinde her burun deliğine 2–3 damla (veya 1 nazik püskürtme).",
+      "gunluk_siklik": 4,
+      "sure_siniri_gun": 10,
+      "kontrendikasyonlar": ["Bilinen kontrendikasyonu yoktur (kulak içine damlatılmaz)"],
+      "etkilesimler": [],
+      "hekime_basvur_esikleri": [
+        "Hızlı nefes alıp verme, kaburgalar arasında çekilme, morarma veya kulak akıntısı"
+      ],
+      "ruhsat_satis_durumu": "reçetesiz",
+      "engelli": false,
+      "destek_tedavi_kirmizi_bayrakta_not_olabilir": true,
+      "aile_bilgilendirme": {
+        "ne_zaman_baslanir": "Emzirme ve uyku öncesinde burun tıkanıklığı oldukça uygulanır.",
+        "kac_gun_kullanilir": "İhtiyaç süresince 7–10 gün güvenle kullanılabilir.",
+        "doktora_donus_durumlari": "Nefes darlığı, burun kanatlarının oynaması veya ateş gelişirse doktora başvurunuz.",
+        "olcu_kabi_uyarisi": "Tek kullanımlık açılmış flakonu 24 saatten uzun bekletmeyiniz."
+      },
+      "son_dogrulama_tarihi": "2026-11-01",
+      "kaynak": "TİTCK Tıbbi Cihaz / KÜB-KT"
+    },
+    {
+      "id": "otc_d_vitamini_400iu",
+      "etkin_madde": "Kolekalsiferol (Vitamin D3 – 400 IU/gün)",
+      "kategori": "Rutin D Vitamini Profilaksisi",
+      "ticari_urun_ornekleri": ["Devit-3 Oral Damla", "Ocean Vitamin D3 400 IU Damla/Sprey"],
+      "formlar": [
+        {
+          "form_id": "d3_400iu_damla",
+          "ad": "Oral Damla / Sprey (Günlük 400 IU)",
+          "tip": "damla",
+          "konsantrasyon_etiketi": "400 IU / günlük profilaksi dozu",
+          "olcek_adimi_ml": 1
+        }
+      ],
+      "endikasyonlar": ["0–12 ay süt çocuklarında rutin D vitamini desteği"],
+      "min_yas_gun": 0,
+      "min_yas_etiketi": "Doğumdan sonraki ilk haftadan itibaren",
+      "doz_tipi": "damla",
+      "sabit_doz_aciklama": "Günde tek sefer toplam 400 IU (ürün formuna göre 3 damla Devit-3 veya 1 puf/damla 400 IU ürün).",
+      "gunluk_siklik": 1,
+      "sure_siniri_gun": 365,
+      "kontrendikasyonlar": ["Hiperkalsemi", "D vitamini hipervitaminozu"],
+      "etkilesimler": ["Yuksek_doz_kalsiyum_veya_ek_D_vitamini_ampulleri"],
+      "hekime_basvur_esikleri": ["İştahsızlık, kabızlık, aşırı susama veya yanlışlıkla yüksek doz/ampul içilmesi"],
+      "ruhsat_satis_durumu": "reçetesiz",
+      "engelli": false,
+      "aile_bilgilendirme": {
+        "ne_zaman_baslanir": "Halihazırda kullanıyorsa kesilmeden günde 1 kez devam edilir.",
+        "kac_gun_kullanilir": "En az 1 yaşına kadar her gün düzenli kullanılır.",
+        "doktora_donus_durumlari": "Yanlışlıkla birden fazla damlalık veya ampul verilirse derhal hekime başvurunuz.",
+        "olcu_kabi_uyarisi": "Kullandığınız ürünün 1 damlasındaki IU miktarını eczacınız/hekiminizle kontrol ediniz; ampul formunu bebeklerde ağızdan rastgele KULLANMAYINIZ."
+      },
+      "son_dogrulama_tarihi": "2026-11-01",
+      "kaynak": "T.C. Sağlık Bakanlığı Ücretsiz D Vitamini Destek Programı & TİTCK/KÜB-KT"
+    },
+    {
+      "id": "otc_simetikon_damla",
+      "etkin_madde": "Simetikon",
+      "kategori": "Gaz Giderici Destek",
+      "ticari_urun_ornekleri": ["Metsil Pediatrik Damla", "Sab Simplex Oral Süspansiyon"],
+      "formlar": [
+        {
+          "form_id": "simetikon_40_06",
+          "ad": "Oral Damla (40 mg / 0,6 mL – ~8-15 damla)",
+          "tip": "damla",
+          "konsantrasyon_etiketi": "Her beslenmede 8 damla (20 mg)",
+          "olcek_adimi_ml": 0.1
+        }
+      ],
+      "endikasyonlar": ["Bebeklerde fonksiyonel gaz sancısı / meteorizm"],
+      "min_yas_gun": 28,
+      "min_yas_etiketi": "≥28 gün (1 ay üzeri)",
+      "doz_tipi": "damla",
+      "sabit_doz_aciklama": "Günde 4 keze kadar beslenme sırasında/sonrasında 8 damla (20 mg).",
+      "gunluk_siklik": 4,
+      "sure_siniri_gun": 7,
+      "kontrendikasyonlar": ["İntestinal obstrüksiyon / ileus şüphesi", "Levotiroksin kullanımı (emilimi azaltır, en az 4 saat ara gerekir)"],
+      "etkilesimler": ["levotiroksin"],
+      "hekime_basvur_esikleri": ["Safralı kusma, kanlı dışkı, karında sertlik/şişlik veya ayakları karna çekerek aralıklı şiddetli ağlama krizleri"],
+      "ruhsat_satis_durumu": "eczacı önerisi",
+      "engelli": false,
+      "aile_bilgilendirme": {
+        "ne_zaman_baslanir": "Yalnızca belirgin gaz şişkinliği varsa beslenme sonrasında verilir.",
+        "kac_gun_kullanilir": "En fazla 5–7 gün; şikayet sürerse hekim kontrolü gerekir.",
+        "doktora_donus_durumlari": "Yeşil kusma, çilek jölesi/kanlı kaka veya susturulamayan ağlama olursa derhal acile başvurunuz.",
+        "olcu_kabi_uyarisi": "Şişeyi çalkalayarak kendi damlalığıyla damla sayarak veriniz."
+      },
+      "son_dogrulama_tarihi": "2026-11-01",
+      "kaynak": "TİTCK/KÜB-KT"
+    },
+    {
+      "id": "otc_bitkisel_dogrulanmamis",
+      "etkin_madde": "Standartlaştırılmamış Bitkisel Rezene/Anason Karışımı",
+      "kategori": "Ruhsat Durumu Doğrulanamayan Ürün",
+      "ticari_urun_ornekleri": ["Doğrulanmamış Bitkisel Karışım Damla"],
+      "formlar": [
+        {
+          "form_id": "bitkisel_belirsiz",
+          "ad": "Damla (Doğrulanmadı)",
+          "tip": "damla",
+          "konsantrasyon_etiketi": "Belirsiz",
+          "olcek_adimi_ml": 1
+        }
+      ],
+      "endikasyonlar": [],
+      "min_yas_gun": 365,
+      "min_yas_etiketi": "Önerilmez",
+      "doz_tipi": "damla",
+      "gunluk_siklik": 1,
+      "sure_siniri_gun": 0,
+      "kontrendikasyonlar": ["TİTCK ruhsatı doğrulanamadığından bebeklerde önerilmez"],
+      "etkilesimler": [],
+      "hekime_basvur_esikleri": [],
+      "ruhsat_satis_durumu": "Doğrulanmadı",
+      "engelli": true,
+      "engelli_gerekcesi": "TİTCK ruhsat/satış durumu doğrulanamayan ürün (Etiket: Doğrulanmadı) – öneriye kesinlikle alınmaz.",
+      "aile_bilgilendirme": {
+        "ne_zaman_baslanir": "Kullanılmaz",
+        "kac_gun_kullanilir": "Kullanılmaz",
+        "doktora_donus_durumlari": "",
+        "olcu_kabi_uyarisi": ""
+      },
+      "son_dogrulama_tarihi": "2026-11-01",
+      "kaynak": "TİTCK Kontrol Kaydı: Doğrulanmadı"
+    },
+    {
+      "id": "otc_oksuruk_soguk_alginligi_engelli",
+      "etkin_madde": "Dekstrometorfan / Psödoefedrin / Klorfeniramin (Öksürük ve Soğuk Algınlığı Şurupları)",
+      "kategori": "<2 Yaş Engelli Ürün",
+      "ticari_urun_ornekleri": ["Kombine soğuk algınlığı şurupları"],
+      "formlar": [
+        {
+          "form_id": "soguk_alginligi_surup",
+          "ad": "Şurup (Pediatride Engelli)",
+          "tip": "surup",
+          "konsantrasyon_etiketi": "Engelli",
+          "olcek_adimi_ml": 1
+        }
+      ],
+      "endikasyonlar": [],
+      "min_yas_gun": 2190,
+      "min_yas_etiketi": "2 yaş altında kesinlikle kontrendike (<6 yaş önerilmez)",
+      "doz_tipi": "sabit_ml",
+      "gunluk_siklik": 1,
+      "sure_siniri_gun": 0,
+      "kontrendikasyonlar": ["<2 yaş bebek ve çocuklarda apne, aritmi, konvülziyon ve ölüm riski"],
+      "etkilesimler": [],
+      "hekime_basvur_esikleri": [],
+      "ruhsat_satis_durumu": "reçeteli",
+      "engelli": true,
+      "engelli_gerekcesi": "2 yaş altında öksürük ve soğuk algınlığı ilaçları solunum depresyonu, taşikardi ve konvülziyon riski nedeniyle asla önerilmez.",
+      "aile_bilgilendirme": {
+        "ne_zaman_baslanir": "Kullanılmaz",
+        "kac_gun_kullanilir": "Kullanılmaz",
+        "doktora_donus_durumlari": "",
+        "olcu_kabi_uyarisi": ""
+      },
+      "son_dogrulama_tarihi": "2026-11-01",
+      "kaynak": "TİTCK / FDA Pediatrik Soğuk Algınlığı Uyarısı"
+    },
+    {
+      "id": "otc_ishal_durdurucu_loperamid_engelli",
+      "etkin_madde": "Loperamid / Antimotilite İshal Durdurucular",
+      "kategori": "Engelli İshal Durdurucu",
+      "ticari_urun_ornekleri": ["Lopermid", "İmodium"],
+      "formlar": [
+        {
+          "form_id": "otc_lop_engelli",
+          "ad": "Kapsül/Şurup (Engelli)",
+          "tip": "surup",
+          "konsantrasyon_etiketi": "Engelli",
+          "olcek_adimi_ml": 1
+        }
+      ],
+      "endikasyonlar": [],
+      "min_yas_gun": 4380,
+      "min_yas_etiketi": "Bebek ve küçük çocuklarda kesinlikle kontrendike",
+      "doz_tipi": "sabit_ml",
+      "gunluk_siklik": 1,
+      "sure_siniri_gun": 0,
+      "kontrendikasyonlar": ["İleus, toksik megakolon, bakteriyel enterit kötüleşmesi ve letarji riski"],
+      "etkilesimler": [],
+      "hekime_basvur_esikleri": [],
+      "ruhsat_satis_durumu": "reçeteli",
+      "engelli": true,
+      "engelli_gerekcesi": "Bebeklerde ishal durdurucu (loperamid vb.) ilaçlar ileus ve toksik megakolon riski nedeniyle asla önerilmez.",
+      "aile_bilgilendirme": {
+        "ne_zaman_baslanir": "Kullanılmaz",
+        "kac_gun_kullanilir": "Kullanılmaz",
+        "doktora_donus_durumlari": "",
+        "olcu_kabi_uyarisi": ""
+      },
+      "son_dogrulama_tarihi": "2026-11-01",
+      "kaynak": "TİTCK / WHO Akut İshal Rehberi"
+    }
+  ]
+}

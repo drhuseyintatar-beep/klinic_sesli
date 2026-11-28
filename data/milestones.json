@@ -1,0 +1,55 @@
+{
+  "kaynak": "T.C. Sağlık Bakanlığı Bebek ve Çocuk İzlem Protokolleri & Denver II / CDC Gelişimsel Basamaklar — Hekim resmi kaynak doğrulaması için referans tablo",
+  "son_dogrulama": "2026-11-01",
+  "surum": "2026.11-TR-MILESTONES-v1",
+  "basamaklar": [
+    {
+      "yas_ay_min": 0,
+      "yas_ay_maks": 2,
+      "kaba_motor": ["Yüzüstü yatarken başını kısa süre kaldırır", "Kol ve bacaklarını simetrik hareket ettirir"],
+      "ince_motor": ["Ellerini ağzına götürür", "Parmağı yakalama refleksi aktiftir"],
+      "dil": ["Yüksek seslere irkilir/tepki verir", "Ağlama dışında küçük sesler çıkarır"],
+      "sosyal_duygusal": ["Yüzlere odaklanır", "2. aya doğru sosyal gülümseme başlar"]
+    },
+    {
+      "yas_ay_min": 3,
+      "yas_ay_maks": 5,
+      "kaba_motor": ["Baş kontrolünü tam sağlar", "Yüzüstü ön kollarına dayanarak göğsünü kaldırır", "Sırttan yana/yüzüstü dönmeye başlar"],
+      "ince_motor": ["Uzatılan çıngırağa/nesneye uzanır ve kavrar", "Ellerini orta hatta birleştirir"],
+      "dil": ["Agulama / sesli harf dizileri çıkarır", "Sesin geldiği yöne başını çevirir"],
+      "sosyal_duygusal": ["Karşılıklı gülümser ve sesli güler", "Bakım vereni tanır ve göz teması kurar"]
+    },
+    {
+      "yas_ay_min": 6,
+      "yas_ay_maks": 8,
+      "kaba_motor": ["Destekli ve giderek desteksiz oturur", "Her iki yöne yuvarlanır"],
+      "ince_motor": ["Nesneleri bir elden diğerine geçirir", "Avuç içiyle nesneleri kavrar"],
+      "dil": ["Hece tekrarları (ba-ba, da-da, ma-ma) başlar", "Adına tepki verir"],
+      "sosyal_duygusal": ["Yabancıları ayırt etmeye başlar", "Ce-e oyunundan hoşlanır"]
+    },
+    {
+      "yas_ay_min": 9,
+      "yas_ay_maks": 12,
+      "kaba_motor": ["Desteksiz sağlam oturur, emekler", "Tutunarak ayağa kalkar ve sıralar"],
+      "ince_motor": ["Baş ve işaret parmağıyla (kıskaç) küçük nesneyi tutar", "İşaret parmağıyla gösterir"],
+      "dil": ["Anlamlı 1–3 kelime söyler", "Basit tek aşamalı komutu ('ver', 'gel') anlar"],
+      "sosyal_duygusal": ["Baş-baş / el sallama taklidi yapar", "Ortak dikkat (gösterdiği şeye baktırma) kurar"]
+    },
+    {
+      "yas_ay_min": 13,
+      "yas_ay_maks": 24,
+      "kaba_motor": ["Bağımsız yürür ve 18–24 ayda koşar", "Yardımla merdiven çıkar"],
+      "ince_motor": ["2–4 küple kule yapar", "Kaşık kullanmaya ve karalama yapmaya başlar"],
+      "dil": ["18 ayda en az 10–20 kelime, 24 ayda 2 kelimelik cümleler kurar", "Vücut bölümlerini gösterir"],
+      "sosyal_duygusal": ["Basit ev işlerini taklit eder", "Diğer çocukların yanında paralel oyun oynar"]
+    },
+    {
+      "yas_ay_min": 25,
+      "yas_ay_maks": 60,
+      "kaba_motor": ["Tek ayak üzerinde kısa süre durur, zıplar", "Üç tekerlekli bisiklet sürer / merdiveni almaşık çıkar"],
+      "ince_motor": ["Daire/artı çizer", "Makas ve kalem tutuşu gelişir"],
+      "dil": ["3–4+ kelimeli anlaşılır cümleler kurar", "'Neden/ne' soruları sorar, kısa öykü anlatır"],
+      "sosyal_duygusal": ["Yaşıtlarıyla kurallı/işbirlikçi oyun oynar", "Kendi giyinme/özbakım becerileri gelişir"]
+    }
+  ]
+}
