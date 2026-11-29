@@ -253,24 +253,24 @@
       "kaynak": "TİTCK Tıbbi Cihaz / KÜB-KT"
     },
     {
-      "id": "otc_d_vitamini_400iu",
-      "etkin_madde": "Kolekalsiferol (Vitamin D3 – 400 IU/gün)",
+      "id": "otc_d_vitamini_profilaksi",
+      "etkin_madde": "Kolekalsiferol (Vitamin D3 – doz data/prophylaxis.json dosyasından)",
       "kategori": "Rutin D Vitamini Profilaksisi",
-      "ticari_urun_ornekleri": ["Devit-3 Oral Damla", "Ocean Vitamin D3 400 IU Damla/Sprey"],
+      "ticari_urun_ornekleri": ["Devit-3 Oral Damla", "Ocean Vitamin D3 Damla/Sprey"],
       "formlar": [
         {
           "form_id": "d3_400iu_damla",
-          "ad": "Oral Damla / Sprey (Günlük 400 IU)",
+          "ad": "Oral Damla / Sprey (günlük profilaksi)",
           "tip": "damla",
-          "konsantrasyon_etiketi": "400 IU / günlük profilaksi dozu",
+          "konsantrasyon_etiketi": "Doz doğrulanmış profilaksi veri dosyasından hesaplanır",
           "olcek_adimi_ml": 1
         }
       ],
-      "endikasyonlar": ["0–12 ay süt çocuklarında rutin D vitamini desteği"],
+      "endikasyonlar": ["Süt çocuklarında rutin D vitamini desteği (yaş sınırı data/prophylaxis.json dosyasından)"],
       "min_yas_gun": 0,
       "min_yas_etiketi": "Doğumdan sonraki ilk haftadan itibaren",
       "doz_tipi": "damla",
-      "sabit_doz_aciklama": "Günde tek sefer toplam 400 IU (ürün formuna göre 3 damla Devit-3 veya 1 puf/damla 400 IU ürün).",
+      "sabit_doz_aciklama": "Günde tek sefer; miktar data/prophylaxis.json (doğrulanmış kaynak) üzerinden hesaplanır.",
       "gunluk_siklik": 1,
       "sure_siniri_gun": 365,
       "kontrendikasyonlar": ["Hiperkalsemi", "D vitamini hipervitaminozu"],
@@ -280,7 +280,7 @@
       "engelli": false,
       "aile_bilgilendirme": {
         "ne_zaman_baslanir": "Halihazırda kullanıyorsa kesilmeden günde 1 kez devam edilir.",
-        "kac_gun_kullanilir": "En az 1 yaşına kadar her gün düzenli kullanılır.",
+        "kac_gun_kullanilir": "Hekimin belirlediği süre boyunca her gün düzenli kullanılır.",
         "doktora_donus_durumlari": "Yanlışlıkla birden fazla damlalık veya ampul verilirse derhal hekime başvurunuz.",
         "olcu_kabi_uyarisi": "Kullandığınız ürünün 1 damlasındaki IU miktarını eczacınız/hekiminizle kontrol ediniz; ampul formunu bebeklerde ağızdan rastgele KULLANMAYINIZ."
       },
@@ -321,6 +321,252 @@
       },
       "son_dogrulama_tarihi": "2026-11-01",
       "kaynak": "TİTCK/KÜB-KT"
+    },
+    {
+      "id": "otc_elementer_cinko",
+      "etkin_madde": "Elementel Çinko (Çinko Sülfat / Glukonat Oral Şurup)",
+      "kategori": "Akut İshal Mukozal Onarım Desteği",
+      "ticari_urun_ornekleri": ["Zinco Pediatrik Şurup 10 mg/5 mL", "Zinxx Pediatrik Şurup"],
+      "formlar": [
+        {
+          "form_id": "otc_cinko_10_5",
+          "ad": "Pediatrik Oral Şurup 10 mg / 5 mL (Elementel Çinko)",
+          "tip": "surup",
+          "konsantrasyon_mg_ml": 2,
+          "konsantrasyon_etiketi": "10 mg/5 mL",
+          "olcek_adimi_ml": 0.5,
+          "ambalaj_ml": 100
+        }
+      ],
+      "endikasyonlar": ["Akut kan/mukus negatif ishalde bağırsak epitel onarımı ve atak süresini kısaltma (<6 ay: 10 mg/gün, ≥6 ay: 20 mg/gün, 10–14 gün)"],
+      "min_yas_gun": 0,
+      "min_yas_etiketi": "<6 ay 10 mg/gün; ≥6 ay 20 mg/gün (10–14 gün)",
+      "doz_tipi": "yas_kademeli_mg",
+      "yas_kademeli_doz": {
+        "alti_ay_alti_mg_gun": 10,
+        "alti_ay_ustu_mg_gun": 20
+      },
+      "gunluk_siklik": 1,
+      "maks_tek_doz_mg": 20,
+      "maks_gunluk_doz_mg": 20,
+      "sure_siniri_gun": 14,
+      "kontrendikasyonlar": ["Çinko tuzlarına aşırı duyarlılık", "Reçete A'da eşzamanlı çinko preparatı bulunması"],
+      "etkilesimler": ["demir_preparatlari", "tetrasiklinler", "kinolonlar"],
+      "hekime_basvur_esikleri": [
+        "Dışkıda kan veya yoğun mukus görülmesi",
+        "Ağız kuruluğu, gözyaşı yokluğu, 6 saatten uzun idrar yapmama veya uykuya meyil",
+        "Durdurulamayan kusma veya yüksek ateş gelişmesi"
+      ],
+      "ruhsat_satis_durumu": "reçetesiz",
+      "engelli": false,
+      "aile_bilgilendirme": {
+        "ne_zaman_baslanir": "İshal döneminde günde 1 kez (tercihen öğün aralarında, kusma yaparsa tok karnına) başlanır.",
+        "kac_gun_kullanilir": "İshal dursa bile bağırsak yüzeyinin tam iyileşmesi için 10–14 gün tamamlanır.",
+        "doktora_donus_durumlari": "Kanlı kaka, idrar azalması, yüksek ateş veya aşırı halsizlik olursa derhal doktora başvurunuz.",
+        "olcu_kabi_uyarisi": "Yalnızca kutudaki dereceli ölçek/enjektör ile tam mL ölçerek veriniz."
+      },
+      "son_dogrulama_tarihi": "2026-11-01",
+      "kaynak": "WHO/UNICEF Akut İshal Rehberi & TİTCK/KÜB-KT"
+    },
+    {
+      "id": "otc_pastorize_bal",
+      "etkin_madde": "Pastörize Bal (Gece Öksürüğü Mukozal Yatıştırıcı Destek)",
+      "kategori": "Pediatrik Gece Öksürüğü Desteği (Yalnızca ≥12 Ay)",
+      "ticari_urun_ornekleri": ["TİTCK/Tarım Bakanlığı Onaylı Pastörize Çiçek/Çam Balı veya Pediatrik Ballı Boğaz Şurubu"],
+      "formlar": [
+        {
+          "form_id": "pastorize_bal_5ml",
+          "ad": "Oral Yatıştırıcı Porsiyon (2,5–5 mL / Yarım–1 Tatlı Kaşığı)",
+          "tip": "surup",
+          "konsantrasyon_etiketi": "2,5–5 mL gece yatmadan önce",
+          "olcek_adimi_ml": 2.5
+        }
+      ],
+      "endikasyonlar": ["≥12 ay çocuklarda akut üst solunum yolu enfeksiyonuna bağlı gece öksürüğünü hafifletme"],
+      "min_yas_gun": 365,
+      "min_yas_etiketi": "≥12 ay (<12 ay bebeklerde infantil botulizm riski nedeniyle KESİNLİKLE YASAKTIR)",
+      "doz_tipi": "sabit_ml",
+      "sabit_doz_ml": 5,
+      "sabit_doz_aciklama": "Gece uykudan 30 dakika önce 2,5–5 mL (yarım–1 tatlı kaşığı) doğrudan veya ılık suyla verilir.",
+      "gunluk_siklik": 1,
+      "sure_siniri_gun": 5,
+      "kontrendikasyonlar": [
+        "<12 ay bebekler (Clostridium botulinum sporlarına bağlı infantil botulizm riski!)",
+        "Bal / arı ürünlerine alerji"
+      ],
+      "etkilesimler": [],
+      "hekime_basvur_esikleri": [
+        "Hızlı nefes alıp verme, kaburgalar arasında çekilme, inleme veya dudaklarda morarma",
+        "Öksürüğün 7–10 günü aşması, havlar tarzda öksürük (krup) veya yüksek ateş"
+      ],
+      "ruhsat_satis_durumu": "reçetesiz",
+      "engelli": false,
+      "aile_bilgilendirme": {
+        "ne_zaman_baslanir": "Yalnızca 1 yaşını doldurmuş çocuklarda gece öksürüğü uykuyu böldüğünde yatmadan önce verilir.",
+        "kac_gun_kullanilir": "3–5 gün süreyle geceleri uygulanır; diş çürüğünü önlemek için sonrasında su içirilir/diş fırçalanır.",
+        "doktora_donus_durumlari": "Nefes darlığı, göğüste çekilme, morarma veya sıvı alamama gelişirse derhal acile başvurunuz.",
+        "olcu_kabi_uyarisi": "12 aydan küçük bebeklere kesinlikle bal vermeyiniz!"
+      },
+      "son_dogrulama_tarihi": "2026-11-01",
+      "kaynak": "WHO / AAP Pediatrik Akut Öksürük Rehberi"
+    },
+    {
+      "id": "otc_oda_nemlendirme_destegi",
+      "etkin_madde": "Oda Nemlendirme (%45–55) ve Uyku Pozisyonu Evde Bakım Desteği",
+      "kategori": "Solunum Yolu İlaç Dışı Destek",
+      "ticari_urun_ornekleri": ["Soğuk Buhar / Nem Ölçer (Higrometre) Kontrolü — İlaç İçermez"],
+      "formlar": [
+        {
+          "form_id": "oda_nem_bakim",
+          "ad": "Ortam Nemlendirme (%45–55) ve Hidrasyon Desteği",
+          "tip": "sprey",
+          "konsantrasyon_etiketi": "%45–55 bağıl nem + sık ılık sıvı",
+          "olcek_adimi_ml": 1
+        }
+      ],
+      "endikasyonlar": ["Üst solunum yolu enfeksiyonuna bağlı öksürük ve burun kuruluğu desteği"],
+      "min_yas_gun": 0,
+      "min_yas_etiketi": "Tüm yaş grupları (sıcak buhar ve uçucu yağ/mentol KULLANILMAZ)",
+      "doz_tipi": "bakim_onerisi",
+      "sabit_doz_aciklama": "Oda nemini %45–55 aralığında tutunuz, odayı düzenli havalandırınız, sigara dumanından uzak tutunuz ve ağızdan sıvı alımını artırınız.",
+      "gunluk_siklik": 2,
+      "sure_siniri_gun": 7,
+      "kontrendikasyonlar": ["Sıcak buhar makinesi (yanık riski) ve bebeklerde mentol/kafur/uçucu yağ damlatılması önerilmez"],
+      "etkilesimler": [],
+      "hekime_basvur_esikleri": [
+        "Hızlı solunum, göğüs çekilmesi, hışıltı (wheezing) veya beslenememe"
+      ],
+      "ruhsat_satis_durumu": "reçetesiz",
+      "engelli": false,
+      "aile_bilgilendirme": {
+        "ne_zaman_baslanir": "Öksürük ve burun tıkanıklığı süresince özellikle uyku saatlerinde uygulanır.",
+        "kac_gun_kullanilir": "Şikayetler gerileyene kadar 5–7 gün sürdürülür.",
+        "doktora_donus_durumlari": "Solunum sıkıntısı, morarma veya ateşin uzaması halinde derhal doktora başvurunuz.",
+        "olcu_kabi_uyarisi": "Cihaz suyunu her gün değiştiriniz; içine kesinlikle mentol/okaliptüs yağı eklemeyiniz."
+      },
+      "son_dogrulama_tarihi": "2026-11-01",
+      "kaynak": "Pediatrik Solunum Evde Bakım Rehberi"
+    },
+    {
+      "id": "otc_ilik_kompres_sivi_destegi",
+      "etkin_madde": "Ilık Su Kompresi (Alkol/Soğuk Su Yasağı) ve Artırılmış Oral Sıvı Desteği",
+      "kategori": "Ateş Evde Bakım Protokolü (≥3 Ay ve Genel Durumu İyi Çocukta)",
+      "ticari_urun_ornekleri": ["Ilık Su (29–32 °C) Uygulaması + İnce Giydirme + Sık Emzirme/Su"],
+      "formlar": [
+        {
+          "form_id": "ilik_kompres_bakim",
+          "ad": "Fiziksel Soğutma ve Oral Sıvı Protokolü",
+          "tip": "sprey",
+          "konsantrasyon_etiketi": "Ilık su kompresi + sık oral sıvı (alkol/buz yasak)",
+          "olcek_adimi_ml": 1
+        }
+      ],
+      "endikasyonlar": ["≥3 ay ve aktivitesi iyi çocukta ateş konforunu artırma ve sıvı kaybını önleme"],
+      "min_yas_gun": 90,
+      "min_yas_etiketi": "≥3 ay (<3 ay ateş doğrudan acil hekim değerlendirmesi gerektirir)",
+      "doz_tipi": "bakim_onerisi",
+      "sabit_doz_aciklama": "Oda sıcaklığını 21–22 °C tutunuz, ince tek kat pamuklu giydiriniz, sık emziriniz/su veriniz; gerekirse ılık suyla (29–32 °C) koltuk altı/kasık/alın siliniz. KESİNLİKLE alkol, sirke veya buzlu/soğuk su KULLANMAYINIZ.",
+      "gunluk_siklik": 4,
+      "sure_siniri_gun": 3,
+      "kontrendikasyonlar": [
+        "<3 ay bebekte ateş (acil hekim değerlendirmesi şarttır)",
+        "Alkol/kolonya/sirke/soğuk su ile silme (hipotermi, titreme ve toksisite riski nedeniyle kesinlikle yasaktır)"
+      ],
+      "etkilesimler": [],
+      "hekime_basvur_esikleri": [
+        "Ateşin ≥39 °C olması veya 48–72 saatten uzun sürmesi",
+        "Uykuya meyil, inleme, ense sertliği, basmakla solmayan döküntü veya nöbet"
+      ],
+      "ruhsat_satis_durumu": "reçetesiz",
+      "engelli": false,
+      "aile_bilgilendirme": {
+        "ne_zaman_baslanir": "Ateş yükseldiğinde ve çocuk sıcak/huzursuz olduğunda uygulanır (el-ayak soğuk ve titreme varken soğutma yapılmaz).",
+        "kac_gun_kullanilir": "Ateş izlemi boyunca 2–3 gün uygulanır.",
+        "doktora_donus_durumlari": "Çocuğun genel durumu bozulur, sıvı alamaz, solmayan döküntü çıkar veya ateş 48 saati aşarsa hekime başvurunuz.",
+        "olcu_kabi_uyarisi": "Asla alkol, kolonya, buz veya soğuk su kullanmayınız."
+      },
+      "son_dogrulama_tarihi": "2026-11-01",
+      "kaynak": "T.C. Sağlık Bakanlığı / NICE Pediatrik Ateş Yönetimi Rehberi"
+    },
+    {
+      "id": "otc_hipoalerjenik_bariyer_nemlendirici",
+      "etkin_madde": "Hipoalerjenik Seramid / Pantenol Bariyer Nemlendirici ve Kaşıntı Yatıştırıcı Losyon",
+      "kategori": "Pediatrik Cilt Bariyer / Döküntü Desteği",
+      "ticari_urun_ornekleri": ["Bepanthol SensiDaily Vücut Kremi", "Mustela Stelatopia Emülsiyon", "La Roche-Posay Lipikar Baume AP+M"],
+      "formlar": [
+        {
+          "form_id": "hipoalerjenik_losyon",
+          "ad": "Parfümsüz Pediatrik Bariyer Krem / Emoliyan",
+          "tip": "krem",
+          "konsantrasyon_etiketi": "Günde 2–3 kez haricen ince tabaka",
+          "olcek_adimi_ml": 1
+        }
+      ],
+      "endikasyonlar": ["Basmakla solan, mukoza tutulumu olmayan hafif cilt kuruluğu, irritasyon veya kaşıntılı döküntüde bariyer desteği"],
+      "min_yas_gun": 0,
+      "min_yas_etiketi": "Yenidoğan ve bebek cildine uygun parfümsüz form",
+      "doz_tipi": "topikal",
+      "sabit_doz_aciklama": "Günde 2–3 kez (özellikle ılık banyo sonrası ilk 3 dakika içinde) temiz ve sağlam cilde ince tabaka halinde uygulanır.",
+      "gunluk_siklik": 3,
+      "sure_siniri_gun": 7,
+      "kontrendikasyonlar": [
+        "Basmakla solmayan döküntü (peteşi/purpura – acil değerlendirme gerekir)",
+        "Ağız/göz mukozası tutulumu veya büllöz/soyulan ilaç reaksiyonu",
+        "Açık akıntılı/enfekte lezyon"
+      ],
+      "etkilesimler": [],
+      "hekime_basvur_esikleri": [
+        "Bardak/parmakla basınca solmayan mor-kırmızı lekeler (peteşi/purpura)",
+        "Dudak/dil şişmesi, nefes darlığı, ağız içi yara veya yüksek ateş eşliği"
+      ],
+      "ruhsat_satis_durumu": "reçetesiz",
+      "engelli": false,
+      "aile_bilgilendirme": {
+        "ne_zaman_baslanir": "Hekim değerlendirmesi sonrası kaşıntı ve kuruluğu yatıştırmak için günde 2–3 kez sürülür.",
+        "kac_gun_kullanilir": "5–7 gün süreyle uygulanır.",
+        "doktora_donus_durumlari": "Basmakla solmayan lekeler, dudak/yüz şişliği, ateş veya su toplayan yaralar gelişirse derhal acile başvurunuz.",
+        "olcu_kabi_uyarisi": "Haricen kullanılır; göz ve ağız içine temas ettirmeyiniz."
+      },
+      "son_dogrulama_tarihi": "2026-11-01",
+      "kaynak": "TİTCK Dermokozmetik/KÜB-KT ve Pediatrik Dermatoloji Bakım Rehberi"
+    },
+    {
+      "id": "otc_steril_goz_temizleme",
+      "etkin_madde": "Steril İzotonik Sodyum Klorür (%0,9) Göz Çevresi Temizleme Pedi / Flakonu",
+      "kategori": "Pediatrik Göz Hijyeni ve Çapak Temizliği",
+      "ticari_urun_ornekleri": ["Blephaclean Steril Göz Pedi", "Gifrer Tek Doz Steril %0,9 NaCl Flakon"],
+      "formlar": [
+        {
+          "form_id": "steril_goz_pedi",
+          "ad": "Tek Kullanımlık Steril Göz Silme Pedi / İzotonik Flakon",
+          "tip": "damla",
+          "konsantrasyon_etiketi": "İçten dışa tek yönlü steril silme (her göz için ayrı ped)",
+          "olcek_adimi_ml": 1
+        }
+      ],
+      "endikasyonlar": ["Akut konjonktivitte göz kapaklarındaki sekresyon/çapağın mekanik temizliği"],
+      "min_yas_gun": 0,
+      "min_yas_etiketi": "Tüm yaş grupları (her göz için ayrı steril gazlı bez/ped kullanılır)",
+      "doz_tipi": "bakim_onerisi",
+      "sabit_doz_aciklama": "Günde 3–4 kez (veya damla öncesi) her göz için ayrı steril gazlı bez ve izotonik serumla göz pınarından dışa doğru tek hamlede nazikçe silinir.",
+      "gunluk_siklik": 4,
+      "sure_siniri_gun": 7,
+      "kontrendikasyonlar": ["Aynı bezin iki göze sürülmesi (çapraz bulaş riski!)"],
+      "etkilesimler": [],
+      "hekime_basvur_esikleri": [
+        "Göz kapağında belirgin şişlik, kızarıklık ve ısı artışı (periorbital selülit şüphesi)",
+        "Işığa bakamama (fotofobi), bulanık görme, korneada matlık veya <28 gün yenidoğanda akıntı"
+      ],
+      "ruhsat_satis_durumu": "reçetesiz",
+      "engelli": false,
+      "aile_bilgilendirme": {
+        "ne_zaman_baslanir": "Çapaklanma oldukça ve göz damlası varsa damlatmadan hemen önce uygulanır.",
+        "kac_gun_kullanilir": "Akıntı kesilene kadar 5–7 gün uygulanır.",
+        "doktora_donus_durumlari": "Göz etrafı şişer/kızarırsa, çocuk gözünü açamaz veya ışığa bakamazsa derhal doktora başvurunuz.",
+        "olcu_kabi_uyarisi": "Her iki göz için mutlaka ayrı steril gazlı bez kullanınız; ortak havlu kullanmayınız."
+      },
+      "son_dogrulama_tarihi": "2026-11-01",
+      "kaynak": "TİTCK Tıbbi Cihaz / Pediatrik Oftalmoloji Bakım Rehberi"
     },
     {
       "id": "otc_bitkisel_dogrulanmamis",

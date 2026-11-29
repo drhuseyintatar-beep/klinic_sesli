@@ -6,6 +6,7 @@ import {
   ClinicalDocumentCardData,
   ClinicalDocumentId,
   ClinicalPackageResult,
+  ClinicalTemplateId,
   DynamicExamTemplate,
   EncounterState,
   EncounterTimings,
@@ -17,21 +18,34 @@ import {
   QuickGlanceSummary,
   RedFlagAlert,
   SourcedStatement,
+  TemplateMergeResult,
+  WellChildProtocolResult,
 } from '../shared/types';
 import {
   buildSafeDualPrescriptionDraft,
+  deduplicateOtcAgainstReceteA,
   formatTrNumber,
   recalculateDualPrescriptionsForNewWeight,
   sanitizeLlmNumbersInText,
 } from '../utils/doseEngine';
+import {
+  buildOtcRecommendationsFromChecklist,
+  RED_FLAG_OTC_LOCK_BANNER,
+} from '../utils/otcRecommendationEngine';
 import { resolveWeightAndAge } from '../utils/weightAgeResolver';
+import { evaluateLiveChecklist } from '../src/services/liveChecklistTracker';
 import { checkCrossDocumentConsistency, DEPENDENCY_MAP } from './consistencyChecker';
-import { buildDynamicExamTemplate } from './examTemplateBuilder';
+import {
+  buildContextAlignedPhysicalExamNarrative,
+  buildDynamicExamTemplate,
+} from './examTemplateBuilder';
 import { generateStructuredClinicalJson } from './geminiService';
+import { computeGrowthEvaluation } from './growthCurveService';
 import {
   createInitialEncounterState,
   ingestTranscriptChunk,
 } from './incrementalAnalyzer';
+import { buildPediatricNutritionPlan } from './nutritionPlanService';
 import { buildPatientHistorySummary } from './patientHistoryService';
 import { recordPerformanceEncounter } from './performanceTracker';
 import {
@@ -40,6 +54,7 @@ import {
   StyleProfileStore,
   defaultStyleProfileStore,
 } from './styleLearningService';
+import { mergeVoiceWithClinicalTemplate } from './templateMergeEngine';
 
 /**
  * Kırmızı bayrak kurallarını (`data/redflags.json`) ve yaşa özgü bulguları birleştirir.
@@ -103,7 +118,8 @@ export function evaluateRedFlags(state: EncounterState): RedFlagAlert[] {
  */
 function buildDeterministicModuleA(
   state: EncounterState,
-  historyNotes: string[]
+  historyNotes: string[],
+  templateMerge?: TemplateMergeResult
 ): ModuleAOutput {
   const onTanilar: PreliminaryDiagnosis[] = [];
   const hadAntibiotic = state.extractedPriorMeds.some((m) =>
@@ -235,7 +251,7 @@ function buildDeterministicModuleA(
         'İnvazif bakteriyel enterit',
         'Sekonder laktoz intoleransı / besin intoleransı',
       ],
-      antibiyotik_aday_idleri: ['cinko_sulfat_receteli'],
+      antibiyotik_aday_idleri: [],
       otc_aday_idleri: ['otc_ors_hipoosmolar', 'otc_probiyotik_sboulardii_lgg'],
       durum: 'bekliyor',
     });
@@ -265,40 +281,79 @@ function buildDeterministicModuleA(
     });
   }
 
-  if (onTanilar.length === 0) {
-    onTanilar.push({
-      id: 'diag_genel_pediatrik',
-      ad: 'Akut Pediatrik Semptomatik Başvuru – Ek Anamnez Gerektiren Ön Tanı',
-      icd10: 'R69',
-      olasilik: 'orta',
-      destekleyen_bulgular:
-        state.extractedSymptoms.length > 0
-          ? state.extractedSymptoms
-          : ['Belirtilmedi'],
-      celisen_veya_eksik_bulgular: ['Ayrıntılı yakınma ve fizik muayene bulguları belirtilmedi'],
-      ayirici_tanida_dislanmasi_gerekenler: ['Akut enfeksiyöz odak araştırması'],
-      antibiyotik_aday_idleri: [],
-      otc_aday_idleri: ['otc_serum_fizyolojik'],
-      durum: 'bekliyor',
-    });
+  if (
+    onTanilar.length === 0 ||
+    (templateMerge?.manualOverrideActive && templateMerge.primaryTemplateId !== 'age')
+  ) {
+    if (templateMerge) {
+      const tpl = templateMerge.primaryTemplate;
+      // Manuel şablon seçildiyse birincil şablon tanısını en başa koy
+      onTanilar.unshift({
+        id: `diag_tpl_${tpl.id}`,
+        ad: tpl.icd10Suggestion.name,
+        icd10: tpl.icd10Suggestion.code,
+        olasilik: 'yüksek',
+        destekleyen_bulgular:
+          state.extractedSymptoms.length > 0
+            ? state.extractedSymptoms
+            : [tpl.title],
+        celisen_veya_eksik_bulgular: templateMerge.mergedExamFields
+          .filter((f) => f.isUnfilled)
+          .slice(0, 2)
+          .map((f) => `${f.label}: hekim muayenesi bekleniyor`),
+        ayirici_tanida_dislanmasi_gerekenler: tpl.redFlagRules.map(
+          (r) => r.condition
+        ),
+        klinik_not: tpl.prescriptionAProtocol.indicationCriteriaTr,
+        antibiyotik_aday_idleri: [],
+        otc_aday_idleri: [],
+        durum: 'bekliyor',
+      });
+    } else {
+      onTanilar.push({
+        id: 'diag_genel_pediatrik',
+        ad: 'Akut Pediatrik Semptomatik Başvuru – Ek Anamnez Gerektiren Ön Tanı',
+        icd10: 'R69',
+        olasilik: 'orta',
+        destekleyen_bulgular:
+          state.extractedSymptoms.length > 0
+            ? state.extractedSymptoms
+            : ['Belirtilmedi'],
+        celisen_veya_eksik_bulgular: ['Ayrıntılı yakınma ve fizik muayene bulguları belirtilmedi'],
+        ayirici_tanida_dislanmasi_gerekenler: ['Akut enfeksiyöz odak araştırması'],
+        antibiyotik_aday_idleri: [],
+        otc_aday_idleri: ['otc_serum_fizyolojik'],
+        durum: 'bekliyor',
+      });
+    }
   }
 
   const kirmiziBayraklar = evaluateRedFlags(state);
 
-  const hekimeSorular = [
-    ...state.weightAge.hekimeSorular,
-    'Ateş oldu mu? Olduysa ölçülen en yüksek derece nedir?',
-    'Oral alım / emme gücü nasıl, kusma (özellikle safralı kusma) eşlik ediyor mu?',
-    'Son 24 saatteki ıslak bez sayısı / idrar çıkışı azaldı mı?',
-    'Dışkıda gözle görülür taze kan var mı, günlük dışkılama sayısı kaç?',
-    'Beslenme şekli nedir (yalnızca anne sütü, formül mama, ek gıda)?',
-    'Rotavirüs dahil aşı takvimi tam mı, ev içi ishal/kreş teması var mı?',
-    ...(hadAntibiotic
-      ? ['Kullanılan antibiyotiğin (ör. seftriakson) dozu, uygulama yolu (IM/IV) ve otoskopik endikasyonu nedir?']
-      : []),
-  ];
+  const activeTplId = templateMerge?.primaryTemplateId ?? (hasDiarrhea ? 'age' : 'urti');
+  const hekimeSorular =
+    activeTplId === 'age'
+      ? [
+          ...state.weightAge.hekimeSorular,
+          'Ateş oldu mu? Olduysa ölçülen en yüksek derece nedir?',
+          'Oral alım / emme gücü nasıl, kusma (özellikle safralı kusma) eşlik ediyor mu?',
+          'Son 24 saatteki ıslak bez sayısı / idrar çıkışı azaldı mı?',
+          'Dışkıda gözle görülür taze kan var mı, günlük dışkılama sayısı kaç?',
+          'Beslenme şekli nedir (yalnızca anne sütü, formül mama, ek gıda)?',
+          'Rotavirüs dahil aşı takvimi tam mı, ev içi ishal/kreş teması var mı?',
+          ...(hadAntibiotic
+            ? ['Kullanılan antibiyotiğin (ör. seftriakson) dozu, uygulama yolu (IM/IV) ve otoskopik endikasyonu nedir?']
+            : []),
+        ]
+      : [
+          ...state.weightAge.hekimeSorular,
+          ...(templateMerge?.primaryTemplate.requiredROS.map((r) => `${r.label}?`) ?? []),
+          'Oral alım ve idrar çıkışı yeterli mi?',
+          'Bilinen ilaç veya besin alerjisi var mı?',
+        ];
 
   const teyitNoktalari: string[] = [
+    ...(templateMerge?.wellChildProtocol?.teyitGerekenNoktalar.map((t) => t.text) ?? []),
     ...state.normalizations.map(
       (n) => `"${n.original}" ifadesi "${n.normalized}" olarak düzeltildi (${n.reason}) – teyit ediniz.`
     ),
@@ -357,39 +412,43 @@ function buildDeterministicModuleA(
   };
 }
 
+function formatTrTradeNames(names: string[] | undefined): string {
+  if (!names || names.length === 0) return '';
+  const top3 = names.map((n) => n.trim()).filter(Boolean).slice(0, 3);
+  return top3.length > 0 ? ` (${top3.join(', ')})` : '';
+}
+
 function buildQuickGlance(
+  state: EncounterState,
   moduleA: ModuleAOutput,
   examTemplate: DynamicExamTemplate,
   receteA: PrescriptionDraftItem[],
   receteB: OtcDraftItem[],
-  destekTedaviler: string[]
+  destekTedaviler: string[],
+  activeTemplateId?: ClinicalTemplateId
 ): QuickGlanceSummary {
-  const documentedExam = [
-    ...examTemplate.genelDurum,
-    ...examTemplate.hidrasyon,
-    ...examTemplate.diski,
-  ]
-    .filter((f) => f.source !== 'HEKIM_DOLDURUR')
-    .map((f) => `${f.label}: ${f.value}`);
+  const examNarrative = buildContextAlignedPhysicalExamNarrative(
+    state,
+    examTemplate,
+    activeTemplateId
+  );
 
   return {
     onTanilar: moduleA.on_tanilar.map(
       (d) => `${d.duzenlenmisAd ?? d.ad} (${d.icd10} – ${d.olasilik})`
     ),
     anamnezOzeti: `${moduleA.hasta_ozeti.yas}, ${moduleA.hasta_ozeti.kilo} (${moduleA.hasta_ozeti.kilo_kaynagi}); ${moduleA.hasta_ozeti.sure} süredir ${moduleA.hasta_ozeti.ana_sikayet}. Önceki ilaç: ${moduleA.hasta_ozeti.iliskili_oyku.ilaclar.join(', ')}. Lab: ${moduleA.hasta_ozeti.iliskili_oyku.laboratuvar}.`,
-    muayeneBulgulari:
-      documentedExam.length > 0
-        ? documentedExam.join(' | ')
-        : 'Dökümde fizik muayene ölçümü belirtilmedi – şablondan hekim doldurur.',
+    muayeneBulgulari: examNarrative,
     ilacOnerileri: [
       ...receteA.map(
         (r) =>
-          `Reçete A: ${r.drug.etkin_madde} — ${r.dozSonucu.displayDoseLine}${
+          `Reçete A: ${r.drug.etkin_madde}${formatTrTradeNames(r.drug.ticari_ornekler)} — ${r.dozSonucu.displayDoseLine}${
             r.drug.antibiyotik_mi ? ' [Hekim "Evet" onayı bekliyor]' : ''
           }`
       ),
       ...receteB.map(
-        (o) => `Reçete B (OTC): ${o.product.etkin_madde} — ${o.dozSonucu.displayDoseLine}`
+        (o) =>
+          `Reçete B (OTC): ${o.product.etkin_madde}${formatTrTradeNames(o.product.ticari_urun_ornekleri)} — ${o.dozSonucu.displayDoseLine}`
       ),
     ],
     tedaviOnerileri: destekTedaviler,
@@ -405,10 +464,10 @@ function buildStatementsText(statements: SourcedStatement[]): {
   markdown: string;
 } {
   const plain = statements
-    .map((s) => `${s.section}: ${s.text} [${s.source}]`)
+    .map((s) => `${s.section}: ${s.text}`)
     .join('\n');
   const markdown = statements
-    .map((s) => `- **${s.section}:** ${s.text} \`[${s.source}]\``)
+    .map((s) => `- **${s.section}:** ${s.text}`)
     .join('\n');
   return { plain, markdown };
 }
@@ -425,6 +484,8 @@ function buildSingleDocumentCardContent(params: {
   historySummaryLines: string[];
   styleStore: StyleProfileStore;
   existingCard?: ClinicalDocumentCardData;
+  wellChildProtocol?: WellChildProtocolResult;
+  templateMerge?: TemplateMergeResult;
 }): ClinicalDocumentCardData {
   const {
     docId,
@@ -438,6 +499,8 @@ function buildSingleDocumentCardContent(params: {
     historySummaryLines,
     styleStore,
     existingCard,
+    wellChildProtocol,
+    templateMerge,
   } = params;
 
   const redFlagHeader =
@@ -449,7 +512,20 @@ function buildSingleDocumentCardContent(params: {
 
   const kiloStr =
     state.weightAge.kiloKg !== null
-      ? `${formatTrNumber(state.weightAge.kiloKg)} kg (${state.weightAge.kiloKaynagi})`
+      ? state.weightAge.kiloKaynagi === 'TAHMİNİ (WHO P50)'
+        ? `${formatTrNumber(state.weightAge.kiloKg)} kg (tahmini)`
+        : `${formatTrNumber(state.weightAge.kiloKg)} kg`
+      : 'Belirtilmedi';
+
+  const rxKiloKaynakStr =
+    state.weightAge.kiloKg !== null
+      ? `${formatTrNumber(state.weightAge.kiloKg)} kg — Kilo kaynağı: ${
+          state.weightAge.kiloKaynagi === 'SESTEN'
+            ? 'Bildirilen (ses dökümü)'
+            : state.weightAge.kiloKaynagi === 'FORMDAN'
+            ? 'Bildirilen (hasta formu)'
+            : 'Tahmini (WHO P50)'
+        }`
       : 'Belirtilmedi';
 
   const titles: Record<ClinicalDocumentId, { order: number; title: string }> = {
@@ -458,10 +534,7 @@ function buildSingleDocumentCardContent(params: {
     on_tani: { order: 3, title: 'Ön Tanı & ICD-10' },
     tetkik_istem: { order: 4, title: 'Tetkik & İstem' },
     recete: { order: 5, title: 'Reçete A (Hekim) & Reçete B (OTC)' },
-    soap_epikriz: { order: 6, title: 'SOAP Epikriz' },
-    aile_karti: { order: 7, title: 'Aile Kartı' },
-    kontrol_sevk: { order: 8, title: 'Kontrol & Sevk' },
-    rapor_sevk: { order: 9, title: 'Rapor / Sevk Yazısı' },
+    aile_karti: { order: 6, title: 'Aile Kartı' },
   };
 
   const statements: SourcedStatement[] = [];
@@ -532,53 +605,118 @@ function buildSingleDocumentCardContent(params: {
     }
 
     case 'fizik_muayene': {
+      const clinicalExamNarrative = buildContextAlignedPhysicalExamNarrative(
+        state,
+        examTemplate,
+        templateMerge?.primaryTemplateId
+      );
+      const documentedVitals = examTemplate.vitalAraliklar.filter(
+        (v) => v.durum !== 'belirtilmedi'
+      );
+
+      const hasRealWeight =
+        state.weightAge.kiloKg !== null &&
+        state.weightAge.kiloKaynagi !== 'TAHMİNİ (WHO P50)';
+      const growthEval =
+        state.weightAge.yasAy !== null &&
+        (hasRealWeight ||
+          state.form.boyCm !== undefined ||
+          state.form.basCevresiCm !== undefined)
+          ? computeGrowthEvaluation({
+              gender: state.weightAge.cinsiyet,
+              ageMonths: state.weightAge.yasAy,
+              correctedAgeMonths: state.weightAge.duzeltilmisYasAy,
+              useCorrectedAge: state.weightAge.prematureMi,
+              currentWeightKg: hasRealWeight ? state.weightAge.kiloKg ?? undefined : undefined,
+              currentLengthCm: state.form.boyCm,
+              currentHeadCm: state.form.basCevresiCm,
+              historyVisits: state.form.gecmisMuayeneler ?? [],
+            })
+          : null;
+
+      const anthroParts: string[] = [];
+      if (state.weightAge.kiloKg !== null) {
+        const wPct =
+          growthEval && growthEval.weightPercentileBand !== 'Belirtilmedi'
+            ? ` (${growthEval.weightPercentileBand})`
+            : '';
+        anthroParts.push(`Tartı: ${kiloStr}${wPct}`);
+      } else {
+        anthroParts.push('Tartı: Belirtilmedi');
+      }
+      if (state.form.boyCm !== undefined) {
+        const lPct =
+          growthEval && growthEval.lengthPercentileBand !== 'Belirtilmedi'
+            ? ` (${growthEval.lengthPercentileBand})`
+            : '';
+        anthroParts.push(`Boy: ${formatTrNumber(state.form.boyCm)} cm${lPct}`);
+      }
+      if (state.form.basCevresiCm !== undefined) {
+        const hPct =
+          growthEval && growthEval.headPercentileBand !== 'Belirtilmedi'
+            ? ` (${growthEval.headPercentileBand})`
+            : '';
+        anthroParts.push(`Baş çevresi: ${formatTrNumber(state.form.basCevresiCm)} cm${hPct}`);
+      }
+      if (growthEval && growthEval.weightForLengthBand !== 'Belirtilmedi') {
+        anthroParts.push(`Boya göre tartı: ${growthEval.weightForLengthBand}`);
+      }
+      if (
+        hasRealWeight &&
+        state.weightAge.kiloKg !== null &&
+        state.form.boyCm !== undefined &&
+        state.weightAge.yasAy !== null &&
+        state.weightAge.yasAy >= 24
+      ) {
+        const heightM = state.form.boyCm / 100;
+        const bmi = state.weightAge.kiloKg / (heightM * heightM);
+        anthroParts.push(`VKİ: ${formatTrNumber(bmi, 1)} kg/m²`);
+      }
+
       statements.push(
         {
           id: 'fm_antropometri',
-          section: 'Antropometri',
-          text: `Tartı: ${kiloStr}, Boy: ${
-            state.form.boyCm ? `${state.form.boyCm} cm` : 'Belirtilmedi – hekim doldurur'
-          }, Baş çevresi: ${
-            state.form.basCevresiCm
-              ? `${state.form.basCevresiCm} cm`
-              : 'Belirtilmedi – hekim doldurur'
-          }`,
+          section: growthEval
+            ? `Antropometri ve WHO Persentil (${growthEval.usedCorrectedAge ? 'Düzeltilmiş Yaş' : state.weightAge.yasEtiketi})`
+            : 'Antropometri',
+          text: anthroParts.join(' | '),
           source: state.weightAge.kiloKaynagi === 'FORMDAN' ? 'F' : 'D',
         },
         {
-          id: 'fm_vitaller',
-          section: `Vital Bulgular (${examTemplate.yasGrubuEtiketi})`,
-          text: examTemplate.vitalAraliklar
-            .map((v) => `${v.parametre}: ${v.hastaDegeri} (Normal: ${v.normalAralik})`)
-            .join('; '),
-          source: state.form.vitalBulgular ? 'F' : 'D',
-        },
-        {
-          id: 'fm_genel_hidrasyon',
-          section: 'Genel Durum & Hidrasyon',
-          text: [
-            ...examTemplate.genelDurum.map((f) => `${f.label}: ${f.value}`),
-            ...examTemplate.hidrasyon.slice(0, 4).map((f) => `${f.label}: ${f.value}`),
-            `Dehidratasyon Skoru (${examTemplate.dehidratasyonSkoru.olcek}): ${examTemplate.dehidratasyonSkoru.deger}`,
-          ].join(' | '),
-          source: 'D',
-        },
-        {
-          id: 'fm_karin_diski',
-          section: 'Karın & Dışkı Özellikleri',
-          text: [
-            ...examTemplate.karin.slice(0, 3).map((f) => `${f.label}: ${f.value}`),
-            ...examTemplate.diski.map((f) => `${f.label}: ${f.value}`),
-          ].join(' | '),
-          source: 'D',
+          id: 'fm_klinik_muayene_metni',
+          section: 'Fizik Muayene Bulguları',
+          text: clinicalExamNarrative,
+          source: 'Ç',
         }
       );
-      if (examTemplate.kulakMuayenesi) {
+
+      if (growthEval && growthEval.warnings.length > 0) {
         statements.push({
-          id: 'fm_kulak',
-          section: 'Kulak / Otoskopi (Otit Öyküsü Nedeniyle)',
-          text: examTemplate.kulakMuayenesi
-            .map((f) => `${f.label}: ${f.value}`)
+          id: 'fm_persentil_uyari',
+          section: 'Büyüme / Persentil Değerlendirmesi',
+          text: growthEval.warnings.join(' | '),
+          source: 'Ç',
+        });
+      }
+
+      if (documentedVitals.length > 0) {
+        statements.push({
+          id: 'fm_vitaller',
+          section: `Ölçülen Vital Bulgular (${examTemplate.yasGrubuEtiketi})`,
+          text: documentedVitals
+            .map((v) => `${v.parametre}: ${v.hastaDegeri} (Normal: ${v.normalAralik})`)
+            .join('; '),
+          source: 'F',
+        });
+      }
+
+      if (state.hasMucoidStool || state.hasBloodyStool || state.hasStoolLeukocytes) {
+        statements.push({
+          id: 'fm_diski_lab',
+          section: 'Dışkı ve Mikroskopi Özeti',
+          text: examTemplate.diski
+            .filter((d) => d.source === 'D')
+            .map((d) => `${d.label}: ${d.value}`)
             .join(' | '),
           source: 'D',
         });
@@ -630,7 +768,7 @@ function buildSingleDocumentCardContent(params: {
       statements.push({
         id: 'rx_kilo_kaynak',
         section: 'Doz Hesaplama Temeli',
-        text: `Kullanılan Tartı: ${kiloStr}${
+        text: `Kullanılan Tartı: ${rxKiloKaynakStr}${
           state.weightAge.kiloKaynagi === 'TAHMİNİ (WHO P50)'
             ? ' — DİKKAT: TAHMİNİ KİLO – doz öncesi gerçek kiloyu teyit edin!'
             : ''
@@ -664,12 +802,17 @@ function buildSingleDocumentCardContent(params: {
             : '';
           statements.push({
             id: `rx_a_${item.kalemId}`,
-            section: `REÇETE A – ${item.drug.etkin_madde} (${item.dozSonucu.secilenForm?.ad ?? item.yol})`,
-            text: `${item.dozSonucu.displayDoseLine} | Hesap: ${item.dozSonucu.formulaSummaryLine} | Durum: ${
-              item.hekimOnayDurumu === 'onaylandi'
-                ? 'Hekim Onayladı'
-                : 'Hekim onayı bekliyor'
-            } ${abGateNote} ${item.cakismaUyarilari.join(' ')}`.trim(),
+            section: `REÇETE A – ${item.drug.etkin_madde}${formatTrTradeNames(item.drug.ticari_ornekler)} [${item.dozSonucu.secilenForm?.ad ?? item.yol}]`,
+            text: [
+              item.dozSonucu.displayDoseLine,
+              `Hesap: ${item.dozSonucu.formulaSummaryLine}`,
+              `Durum: ${
+                item.hekimOnayDurumu === 'onaylandi'
+                  ? 'Hekim Onayladı'
+                  : 'Hekim onayı bekliyor'
+              }${abGateNote ? ` ${abGateNote}` : ''}`,
+              ...item.cakismaUyarilari.map((u) => `Uyarı: ${u}`),
+            ].join('\n'),
             source: 'Ç',
           });
         }
@@ -679,10 +822,16 @@ function buildSingleDocumentCardContent(params: {
         if (otc.hekimOnayDurumu === 'reddedildi') continue;
         statements.push({
           id: `rx_b_${otc.kalemId}`,
-          section: `REÇETE B (OTC Destek) – ${otc.product.etkin_madde}`,
-          text: `${otc.dozSonucu.displayDoseLine} | Hesap: ${otc.dozSonucu.formulaSummaryLine} | ${otc.ornekUrunNotu} | Durum: ${
-            otc.hekimOnayDurumu === 'onaylandi' ? 'Hekim Onayladı' : 'Hekim onayı bekliyor'
-          } ${otc.cakismaUyarilari.join(' ')}`.trim(),
+          section: `REÇETE B (OTC Destek) – ${otc.product.etkin_madde}${formatTrTradeNames(otc.product.ticari_urun_ornekleri)}`,
+          text: [
+            otc.dozSonucu.displayDoseLine,
+            `Hesap: ${otc.dozSonucu.formulaSummaryLine}`,
+            otc.ornekUrunNotu,
+            `Durum: ${
+              otc.hekimOnayDurumu === 'onaylandi' ? 'Hekim Onayladı' : 'Hekim onayı bekliyor'
+            }`,
+            ...otc.cakismaUyarilari.map((u) => `Uyarı: ${u}`),
+          ].join('\n'),
           source: 'Ç',
         });
       }
@@ -690,80 +839,85 @@ function buildSingleDocumentCardContent(params: {
       statements.push({
         id: 'rx_destek',
         section: 'İlaç Dışı Destek Tedavileri',
-        text: destekTedaviler.join(' | '),
+        text: destekTedaviler.map((d) => `• ${d}`).join('\n'),
         source: 'Ç',
       });
       break;
     }
 
-    case 'soap_epikriz': {
-      const acceptedOrDraftDiags = moduleA.on_tanilar
-        .filter((d) => d.durum !== 'ret')
-        .map(
-          (d) =>
-            `${d.duzenlenmisAd ?? d.ad} (${d.icd10}${
-              d.durum === 'kabul' ? ' – Kabul Edildi' : ' – Ön Tanı'
-            })`
-        )
-        .join('; ');
-
-      const activePlanMeds = [
-        ...receteA
-          .filter(
-            (r) =>
-              r.hekimOnayDurumu !== 'reddedildi' &&
-              (!r.drug.antibiyotik_mi || r.antibiyotikHekimEvetOnayi)
-          )
-          .map((r) => `${r.drug.etkin_madde} (${r.dozSonucu.displayDoseLine})`),
-        ...receteB
-          .filter((o) => o.hekimOnayDurumu !== 'reddedildi')
-          .map((o) => `${o.product.etkin_madde} (${o.dozSonucu.displayDoseLine})`),
-      ];
-
-      statements.push(
-        {
-          id: 'soap_s',
-          section: 'S (Subjektif)',
-          text: `${state.weightAge.yasEtiketi} hasta (${kiloStr}), ${moduleA.hasta_ozeti.sure} süredir ${moduleA.hasta_ozeti.ana_sikayet} yakınmasıyla başvurdu. Önceki ilaçlar: ${moduleA.hasta_ozeti.iliskili_oyku.ilaclar.join(', ')}.`,
-          source: 'D',
-        },
-        {
-          id: 'soap_o',
-          section: 'O (Objektif)',
-          text: `Tartı: ${kiloStr}. Dökümdeki bulgular: ${
-            Object.values(state.extractedExamFindings).join(', ') || 'Fizik muayene bulgusu dökümde belirtilmedi (hekim şablondan tamamlar)'
-          }. Lab: ${moduleA.hasta_ozeti.iliskili_oyku.laboratuvar}.`,
-          source: 'D',
-        },
-        {
-          id: 'soap_a',
-          section: 'A (Değerlendirme / Ön Tanılar)',
-          text: acceptedOrDraftDiags || 'Belirtilmedi',
-          source: 'Ç',
-        },
-        {
-          id: 'soap_p',
-          section: 'P (Plan)',
-          text: `Tetkik: ${examTemplate.onerilenTetkikler
-            .slice(0, 3)
-            .map((t) => t.ad)
-            .join(', ')}. Tedavi/Destek: ${
-            activePlanMeds.length > 0
-              ? activePlanMeds.join('; ')
-              : 'Oral rehidratasyon ve beslenmenin sürdürülmesi'
-          }. 24–48 saat içinde klinik kontrol.`,
-          source: 'Ç',
-        }
-      );
-      break;
-    }
-
     case 'aile_karti': {
+      const hasDiarrheaFlag =
+        state.hasMucoidStool ||
+        state.hasBloodyStool ||
+        state.extractedSymptoms.some((s) =>
+          s.toLocaleLowerCase('tr-TR').includes('ishal')
+        );
+      const nutritionPlan = buildPediatricNutritionPlan({
+        ageMonths: state.weightAge.yasAy,
+        templateId:
+          templateMerge?.primaryTemplateId ?? (hasDiarrheaFlag ? 'age' : 'urti'),
+        hasFever: state.hasFever,
+        hasDiarrhea: hasDiarrheaFlag,
+      });
+
+      if (wellChildProtocol) {
+        statements.push(
+          {
+            id: 'ak_wc_beslenme',
+            section: 'Sağlam Bebek Bakımı ve Profilaksi',
+            text: `${wellChildProtocol.prophylaxis.vitaminD.summaryLine.replace('[Ç] ', '')}. ${
+              wellChildProtocol.prophylaxis.iron.rxDraftItem
+                ? wellChildProtocol.prophylaxis.iron.summaryLine.replace('[Ç] ', '')
+                : wellChildProtocol.prophylaxis.iron.warningOrStartNote ?? ''
+            }`.trim(),
+            source: 'Ç',
+          },
+          {
+            id: 'ak_diyet_plani',
+            section: 'Yaşa ve Tanıya Uygun Beslenme / Diyet Listesi',
+            text: nutritionPlan.formattedPlainText,
+            source: 'Ç',
+          },
+          {
+            id: 'ak_wc_asi_reaksiyon',
+            section: 'Aşı Sonrası Ateş / Lokal Reaksiyon Bilgilendirmesi',
+            text: wellChildProtocol.vaccineReactionFamilyNote,
+            source: 'Ç',
+          }
+        );
+        if (wellChildProtocol.familySpecialVaccinesPdfNotes.length > 0) {
+          statements.push({
+            id: 'ak_wc_ozel_asi',
+            section: 'ÇEHAD Özel Aşılama Önerileri (İsteğe Bağlı / Aile Bilgilendirme)',
+            text: wellChildProtocol.familySpecialVaccinesPdfNotes.join(' | '),
+            source: 'Ç',
+          });
+        }
+        if (wellChildProtocol.familyHipHealthPdfNote) {
+          statements.push({
+            id: 'ak_wc_kalca',
+            section: 'Kalça Sağlığı (Kundaklama Yasağı ve Kalça USG)',
+            text: wellChildProtocol.familyHipHealthPdfNote,
+            source: 'Ç',
+          });
+        }
+        break;
+      }
+      const isAgeTemplate =
+        !templateMerge || templateMerge.primaryTemplateId === 'age';
       statements.push(
         {
           id: 'ak_beslenme',
-          section: 'Beslenme ve Sıvı Desteği',
-          text: 'Anne sütüne kesinlikle ara vermeyiniz, daha sık emziriniz. Her sulu kaka sonrasında hekiminizin önerdiği miktarda hazırlanan ORS (ağızdan sıvı tedavisi) çözeltisini kaşıkla veya küçük yudumlarla veriniz.',
+          section: isAgeTemplate ? 'Beslenme ve Sıvı Desteği' : 'Evde Bakım Önerileri',
+          text: isAgeTemplate
+            ? 'Anne sütüne kesinlikle ara vermeyiniz, daha sık emziriniz. Her sulu kaka sonrasında hekiminizin önerdiği miktarda hazırlanan ORS (ağızdan sıvı tedavisi) çözeltisini kaşıkla veya küçük yudumlarla veriniz.'
+            : templateMerge!.primaryTemplate.parentCareNotes.map((n) => `• ${n}`).join('\n'),
+          source: 'Ç',
+        },
+        {
+          id: 'ak_diyet_plani',
+          section: 'Yaşa ve Tanıya Uygun Beslenme / Diyet Listesi',
+          text: nutritionPlan.formattedPlainText,
           source: 'Ç',
         },
         {
@@ -775,57 +929,20 @@ function buildSingleDocumentCardContent(params: {
                   .filter((o) => o.hekimOnayDurumu !== 'reddedildi')
                   .map(
                     (o) =>
-                      `${o.product.etkin_madde}: ${o.dozSonucu.familyPlainDoseLine} (${o.product.aile_bilgilendirme.olcu_kabi_uyarisi})`
+                      `• ${o.product.etkin_madde}: ${o.dozSonucu.familyPlainDoseLine} (${o.product.aile_bilgilendirme.olcu_kabi_uyarisi})`
                   )
-                  .join(' | ')
-              : 'Yalnızca hekiminizin onayladığı sıvı ve bakım desteğini uygulayınız; doktorunuza sormadan ishal durdurucu ilaç vermeyiniz.',
+                  .join('\n')
+              : 'Yalnızca hekiminizin onayladığı destek tedavisini uygulayınız; hekiminize danışmadan ek ilaç vermeyiniz.',
           source: 'Ç',
         },
         {
           id: 'ak_acil_donus',
           section: 'Beklemeden Doktora / Acile Başvurulacak Durumlar',
-          text: 'Bezde kan görülmesi, 6 saatten uzun idrar yapmama, ağız kuruluğu / gözyaşı olmaması, bıngıldakta çökme, yeşil/tekrarlayan kusma, yüksek ateş veya bebeğin uykuya meyilli olup emmemesi halinde derhal başvurunuz.',
-          source: 'Ç',
-        }
-      );
-      break;
-    }
-
-    case 'kontrol_sevk': {
-      statements.push(
-        {
-          id: 'ks_kontrol',
-          section: 'Poliklinik Kontrol Planı',
-          text: 'Hidrasyon durumu, tartı takibi ve gaita kültürü sonucunun değerlendirilmesi için 24–48 saat içinde kontrol önerilir.',
-          source: 'Ç',
-        },
-        {
-          id: 'ks_sevk',
-          section: 'Acil Sevk / Yatış Endikasyonları',
-          text: 'Ağır dehidratasyon, oral rehidratasyon başarısızlığı, durdurulamayan/safralı kusma, letarji, <3 ay ateş veya septik görünüm gelişirse çocuk acil / yataklı servise sevk edilir.',
-          source: 'Ç',
-        }
-      );
-      break;
-    }
-
-    case 'rapor_sevk': {
-      statements.push(
-        {
-          id: 'rs_baslik',
-          section: 'Belge Özeti',
-          text: `Tarih: ${state.tarihIso} | Yaş: ${state.weightAge.yasEtiketi} | Tartı: ${kiloStr}`,
-          source: 'D',
-        },
-        {
-          id: 'rs_metin',
-          section: 'Klinik Durum / Sevk ve Bakım Yazısı Taslağı',
-          text: `Hastanın mevcut "${moduleA.hasta_ozeti.ana_sikayet}" (${
-            moduleA.hasta_ozeti.sure
-          }) yakınması ve ön tanıları (${moduleA.on_tanilar
-            .slice(0, 2)
-            .map((t) => `${t.ad} [${t.icd10}]`)
-            .join(', ')}) doğrultusunda poliklinik değerlendirmesi yapılmış olup yakın hidrasyon izlemi ve tetkik takibi planlanmıştır. Gerektiğinde üst basamak/acil sevk yazısı olarak kullanılmak üzere hekim onayına sunulmuştur.`,
+          text: isAgeTemplate
+            ? 'Bezde kan görülmesi, 6 saatten uzun idrar yapmama, ağız kuruluğu / gözyaşı olmaması, bıngıldakta çökme, yeşil/tekrarlayan kusma, yüksek ateş veya bebeğin uykuya meyilli olup emmemesi halinde derhal başvurunuz.'
+            : templateMerge!.primaryTemplate.redFlagRules
+                .map((r) => `• ${r.condition}: ${r.warningTr}`)
+                .join('\n'),
           source: 'Ç',
         }
       );
@@ -916,6 +1033,9 @@ export async function generateClinicalPackageParallel(params: {
   transcript: string;
   form?: PatientFormInput;
   precomputedState?: EncounterState;
+  manualTemplateOverride?: ClinicalTemplateId;
+  doctorTemplateQuickFills?: Record<string, string>;
+  wellChildMilestoneMarks?: Record<string, 'yapiyor' | 'yapmiyor'>;
   callbacks?: GeneratePackageCallbacks;
   audit?: ImmutableAuditLog;
   quota?: SubscriptionQuotaManager;
@@ -944,6 +1064,16 @@ export async function generateClinicalPackageParallel(params: {
     state.weightAge.kiloKg ?? undefined
   );
 
+  // 8 Klinik Şablon Sesli Veri Birleştirme Motoru (Sıfır Halüsinasyon)
+  const templateMergedOut = mergeVoiceWithClinicalTemplate({
+    rawTranscript: state.normalizedTranscript,
+    form: state.form,
+    manualTemplateOverride: params.manualTemplateOverride,
+    doctorQuickFills: params.doctorTemplateQuickFills,
+    wellChildMilestoneMarks: params.wellChildMilestoneMarks,
+  });
+  const wellChildProtocol = templateMergedOut.merge.wellChildProtocol;
+
   // Öncelik 1: Ön tanı (Modül A) model çağrısı (maskeli + JSON şema doğrulamalı)
   const styleDirective = styleStore.buildPromptDirective();
   const moduleAResp = await generateStructuredClinicalJson<ModuleAOutput>({
@@ -965,7 +1095,11 @@ export async function generateClinicalPackageParallel(params: {
       },
     },
     localDeterministicBuilder: () =>
-      buildDeterministicModuleA(state, historyResult.warnings),
+      buildDeterministicModuleA(
+        state,
+        historyResult.warnings,
+        templateMergedOut.merge
+      ),
   });
 
   let usedFastFallbackModel = moduleAResp.usedFastFallback;
@@ -978,7 +1112,11 @@ export async function generateClinicalPackageParallel(params: {
   const baseModuleA =
     moduleAResp.ok && moduleAResp.data
       ? moduleAResp.data
-      : buildDeterministicModuleA(state, historyResult.warnings);
+      : buildDeterministicModuleA(
+          state,
+          historyResult.warnings,
+          templateMergedOut.merge
+        );
 
   // Kırmızı bayrakları her zaman deterministik data/redflags.json kurallarıyla birleştir
   const deterministicRedFlags = evaluateRedFlags(state);
@@ -999,12 +1137,19 @@ export async function generateClinicalPackageParallel(params: {
     hekim_teyidi_gereken_noktalar:
       baseModuleA.hekim_teyidi_gereken_noktalar?.length > 0
         ? baseModuleA.hekim_teyidi_gereken_noktalar
-        : buildDeterministicModuleA(state, historyResult.warnings)
-            .hekim_teyidi_gereken_noktalar,
+        : buildDeterministicModuleA(
+            state,
+            historyResult.warnings,
+            templateMergedOut.merge
+          ).hekim_teyidi_gereken_noktalar,
   };
 
-  // MODÜL B: Dinamik Muayene Şablonu (yerel, anında)
-  const examTemplate = buildDynamicExamTemplate(state, moduleA.on_tanilar);
+  // MODÜL B: Dinamik Muayene Şablonu (yerel, anında — aktif şablona göre uyumlu)
+  const examTemplate = buildDynamicExamTemplate(
+    state,
+    moduleA.on_tanilar,
+    templateMergedOut.merge.primaryTemplateId
+  );
 
   // MODÜL C: Deterministik Çift Reçete (Reçete A & Reçete B)
   const candidateRxIds: Array<{ drugId: string; onTaniId?: string }> = [];
@@ -1019,8 +1164,31 @@ export async function generateClinicalPackageParallel(params: {
     }
   }
 
+  // Aktif şablonun Reçete A ve B adaylarını da (endikasyon kurallarıyla uyumlu biçimde) birleştir
+  for (const tplRx of templateMergedOut.receteA) {
+    if (!candidateRxIds.some((c) => c.drugId === tplRx.drug.id)) {
+      candidateRxIds.push({
+        drugId: tplRx.drug.id,
+        onTaniId: moduleA.on_tanilar[0]?.id,
+      });
+    }
+  }
+  for (const tplOtc of templateMergedOut.receteB) {
+    if (!candidateOtcIds.some((c) => c.productId === tplOtc.product.id)) {
+      candidateOtcIds.push({
+        productId: tplOtc.product.id,
+        onTaniId: moduleA.on_tanilar[0]?.id,
+      });
+    }
+  }
+
   const hasDehydrationOrBloody =
     state.hasDehydrationSigns || state.hasBloodyStool || state.hasMucoidStool;
+
+  const allKnownAllergies = [
+    ...(state.form.alerjiler ?? []),
+    ...historyResult.knownAllergies,
+  ];
 
   const rxDraft = buildSafeDualPrescriptionDraft({
     candidateRxIds,
@@ -1030,47 +1198,101 @@ export async function generateClinicalPackageParallel(params: {
       ...state.extractedPriorMeds,
       ...historyResult.recentAntibiotics.map((a) => a.etkinMadde),
     ],
-    allergies: [
-      ...(state.form.alerjiler ?? []),
-      ...historyResult.knownAllergies,
-    ],
+    allergies: allKnownAllergies,
     hasDehydrationOrBloodyStool: hasDehydrationOrBloody,
   });
 
+  // Sağlam çocuk: demir profilaksisi yalnızca yaş/prematürite protokolünden (term 1,5 / preterm 2 mg/kg/gün) gelir
+  if (wellChildProtocol) {
+    rxDraft.receteA = rxDraft.receteA.filter(
+      (r) => r.drug.id !== 'demir_profilaksi_receteli'
+    );
+    if (wellChildProtocol.prophylaxis.iron.rxDraftItem) {
+      rxDraft.receteA.push({
+        ...wellChildProtocol.prophylaxis.iron.rxDraftItem,
+        iliskiliOnTaniId: moduleA.on_tanilar[0]?.id,
+      });
+    }
+  }
+
+  // Dinamik Sistem Sorgusu (ROS) -> Reçete B (OTC & Evde Bakım) Kural Motoru Entegrasyonu
+  const baseLiveChecklist = evaluateLiveChecklist({
+    finalTranscript: state.normalizedTranscript,
+    form: state.form,
+  });
+  const rosOtcEngine = buildOtcRecommendationsFromChecklist({
+    checklist: {
+      ...baseLiveChecklist,
+      detectedAgeDays: state.weightAge.yasGun,
+      detectedWeightKg: state.weightAge.kiloKg,
+    },
+    weightSource: state.weightAge.kiloKaynagi,
+    existingReceteA: rxDraft.receteA,
+    extraAllergies: allKnownAllergies,
+  });
+
+  // Mevcut Reçete B kalemlerini Reçete A ile mükerrerlik süzgecinden geçir ve ROS önerileriyle birleştir
+  const baseDedupB = deduplicateOtcAgainstReceteA({
+    receteA: rxDraft.receteA,
+    candidateOtcItems: rxDraft.receteB,
+  }).filteredOtcItems;
+
+  const mergedReceteB = [...baseDedupB];
+  for (const rosItem of rosOtcEngine.recommendedOtcItems) {
+    const existingIdx = mergedReceteB.findIndex(
+      (x) => x.product.id === rosItem.product.id
+    );
+    if (existingIdx >= 0) {
+      mergedReceteB[existingIdx] = {
+        ...mergedReceteB[existingIdx],
+        kaynakSorguRozeti:
+          mergedReceteB[existingIdx].kaynakSorguRozeti ??
+          rosItem.kaynakSorguRozeti,
+      };
+    } else {
+      mergedReceteB.push(rosItem);
+    }
+  }
+
+  const mergedBlockedNotices = [...rxDraft.blockedNotices];
+  for (const blk of rosOtcEngine.blockedItems) {
+    if (!mergedBlockedNotices.some((b) => b.id === blk.id)) {
+      mergedBlockedNotices.push(blk);
+    }
+  }
+
   const destekTedaviler = [
-    'Anne sütüne / yaşa uygun beslenmeye ara verilmeden devam edilmesi',
-    'Her sulu dışkı sonrası hipoosmolar ORS ile sıvı-elektrolit yerine koyma',
-    'Bez bölgesinin su ve pamukla temizlenip bariyer kremle korunması',
-    'El hijyeni ve temas önlemleri',
+    ...templateMergedOut.merge.primaryTemplate.prescriptionBProtocol
+      .supportiveNotesTr,
+    ...templateMergedOut.merge.primaryTemplate.parentCareNotes.slice(0, 1),
   ];
 
   const otcKirmiziBayrakUyarisi =
-    moduleA.kirmizi_bayraklar.length > 0
-      ? 'OTC ile bekleme önerilmez – hekim değerlendirmesi gerekir (Kırmızı bayrak bulgusu mevcut; ORS gibi destek tedaviler yalnızca hekim gözetiminde uygulanır).'
+    moduleA.kirmizi_bayraklar.length > 0 || rosOtcEngine.redFlagLockActive
+      ? `OTC ile bekleme önerilmez – hekim değerlendirmesi gerekir. ${RED_FLAG_OTC_LOCK_BANNER}.`
       : null;
 
   const quickGlance = buildQuickGlance(
+    state,
     moduleA,
     examTemplate,
     rxDraft.receteA,
-    rxDraft.receteB,
-    destekTedaviler
+    mergedReceteB,
+    destekTedaviler,
+    templateMergedOut.merge.primaryTemplateId
   );
 
   const firstOutputMs = performance.now();
   params.callbacks?.onQuickGlanceReady?.(quickGlance, moduleA);
 
-  // Öncelik 2: 9 Belgeyi Promise.all ile EŞZAMANLI (paralel) üret!
+  // Öncelik 2: 6 Belgeyi Promise.all ile EŞZAMANLI (paralel) üret!
   const docIds: ClinicalDocumentId[] = [
     'anamnez',
     'fizik_muayene',
     'on_tani',
     'tetkik_istem',
     'recete',
-    'soap_epikriz',
     'aile_karti',
-    'kontrol_sevk',
-    'rapor_sevk',
   ];
 
   const cardEntries = await Promise.all(
@@ -1095,10 +1317,12 @@ export async function generateClinicalPackageParallel(params: {
             moduleA,
             examTemplate,
             receteA: rxDraft.receteA,
-            receteB: rxDraft.receteB,
+            receteB: mergedReceteB,
             destekTedaviler,
             otcKirmiziBayrakUyarisi,
             historySummaryLines: historyResult.summaryLines,
+            wellChildProtocol,
+            templateMerge: templateMergedOut.merge,
             styleStore,
           }),
         }),
@@ -1117,10 +1341,11 @@ export async function generateClinicalPackageParallel(params: {
               moduleA,
               examTemplate,
               receteA: rxDraft.receteA,
-              receteB: rxDraft.receteB,
+              receteB: mergedReceteB,
               destekTedaviler,
               otcKirmiziBayrakUyarisi,
               historySummaryLines: historyResult.summaryLines,
+            wellChildProtocol,
               styleStore,
             });
 
@@ -1141,7 +1366,7 @@ export async function generateClinicalPackageParallel(params: {
       documents,
       onTanilar: moduleA.on_tanilar,
       receteA: rxDraft.receteA,
-      receteB: rxDraft.receteB,
+      receteB: mergedReceteB,
     }),
   ];
 
@@ -1195,10 +1420,11 @@ export async function generateClinicalPackageParallel(params: {
     quickGlance,
     moduleA,
     examTemplate,
+    templateMerge: templateMergedOut.merge,
     receteA: rxDraft.receteA,
-    receteB: rxDraft.receteB,
+    receteB: mergedReceteB,
     destekTedaviler,
-    engelliIlaclar: rxDraft.blockedNotices,
+    engelliIlaclar: mergedBlockedNotices,
     otcKirmiziBayrakUyarisi,
     documents,
     consistencyWarnings,
@@ -1345,6 +1571,7 @@ export function regenerateSingleDocumentWithInstruction(params: {
     destekTedaviler: pkg.destekTedaviler,
     otcKirmiziBayrakUyarisi: pkg.otcKirmiziBayrakUyarisi,
     historySummaryLines: [],
+    wellChildProtocol: pkg.templateMerge?.wellChildProtocol,
     styleStore,
     existingCard: prevCard,
   });
@@ -1365,7 +1592,7 @@ export function regenerateSingleDocumentWithInstruction(params: {
         });
       finalContent = preservedLines.join('\n');
     } else {
-      finalContent = `${finalContent}\nEk Hekim Notu (Talimat): ${cleanInst} [F]`;
+      finalContent = `${finalContent}\nEk Hekim Notu: ${cleanInst}`;
     }
   }
 
@@ -1600,6 +1827,7 @@ export function updatePackageWeightAndRecalculate(params: {
       destekTedaviler: params.pkg.destekTedaviler,
       otcKirmiziBayrakUyarisi: params.pkg.otcKirmiziBayrakUyarisi,
       historySummaryLines: [],
+      wellChildProtocol: params.pkg.templateMerge?.wellChildProtocol,
       styleStore,
       existingCard: updatedDocs[depDocId],
     });
@@ -1620,6 +1848,7 @@ export function updatePackageWeightAndRecalculate(params: {
     state: newState,
     moduleA: updatedModuleA,
     quickGlance: buildQuickGlance(
+      newState,
       updatedModuleA,
       params.pkg.examTemplate,
       recalc.receteA,
@@ -1662,7 +1891,7 @@ export function syncDiagnosesToSoap(params: {
   };
 
   const updatedDocs = { ...params.pkg.documents };
-  for (const depDocId of ['on_tani', 'soap_epikriz'] as ClinicalDocumentId[]) {
+  for (const depDocId of ['on_tani'] as ClinicalDocumentId[]) {
     updatedDocs[depDocId] = buildSingleDocumentCardContent({
       docId: depDocId,
       state: params.pkg.state,
@@ -1673,6 +1902,8 @@ export function syncDiagnosesToSoap(params: {
       destekTedaviler: params.pkg.destekTedaviler,
       otcKirmiziBayrakUyarisi: params.pkg.otcKirmiziBayrakUyarisi,
       historySummaryLines: [],
+      wellChildProtocol: params.pkg.templateMerge?.wellChildProtocol,
+      templateMerge: params.pkg.templateMerge,
       styleStore,
       existingCard: updatedDocs[depDocId],
     });
@@ -1681,8 +1912,8 @@ export function syncDiagnosesToSoap(params: {
   audit.append({
     action: 'DIAGNOSIS_STATUS_CHANGED',
     actor: 'Sorumlu Hekim',
-    documentId: 'soap_epikriz',
-    summary: 'Ön tanı kabul/ret/düzenleme durumu güncellendi ve SOAP A/P bölümüne aktarıldı.',
+    documentId: 'on_tani',
+    summary: 'Ön tanı kabul/ret/düzenleme durumu güncellendi.',
   });
 
   return {

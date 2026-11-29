@@ -1,55 +1,157 @@
 {
-  "kaynak": "T.C. Sağlık Bakanlığı Bebek ve Çocuk İzlem Protokolleri & Denver II / CDC Gelişimsel Basamaklar — Hekim resmi kaynak doğrulaması için referans tablo",
-  "son_dogrulama": "2026-11-01",
-  "surum": "2026.11-TR-MILESTONES-v1",
+  "kaynak": "CDC 2022 (%75 Norm) Gelişim Basamakları & T.C. Sağlık Bakanlığı Bebek ve Çocuk İzlem Protokolleri — Hekim resmi kaynak doğrulaması için referans tablo",
+  "son_dogrulama": "2026-11-29",
+  "surum": "2026.11-CDC2022-TR-v2",
   "basamaklar": [
     {
       "yas_ay_min": 0,
       "yas_ay_maks": 2,
-      "kaba_motor": ["Yüzüstü yatarken başını kısa süre kaldırır", "Kol ve bacaklarını simetrik hareket ettirir"],
-      "ince_motor": ["Ellerini ağzına götürür", "Parmağı yakalama refleksi aktiftir"],
-      "dil": ["Yüksek seslere irkilir/tepki verir", "Ağlama dışında küçük sesler çıkarır"],
-      "sosyal_duygusal": ["Yüzlere odaklanır", "2. aya doğru sosyal gülümseme başlar"]
+      "kaba_motor": ["Yüzüstü yatarken başını kaldırır", "Kol ve bacaklarını her iki tarafta hareket ettirir"],
+      "ince_motor": ["Ellerini kısa süreli açar"],
+      "dil": ["Ağlama dışında sesler çıkarır", "Yüksek seslere tepki verir"],
+      "sosyal_duygusal": ["Konuşulduğunda veya kucağa alındığında sakinleşir", "Yüzünüze bakar ve gülümser"]
     },
     {
       "yas_ay_min": 3,
       "yas_ay_maks": 5,
-      "kaba_motor": ["Baş kontrolünü tam sağlar", "Yüzüstü ön kollarına dayanarak göğsünü kaldırır", "Sırttan yana/yüzüstü dönmeye başlar"],
-      "ince_motor": ["Uzatılan çıngırağa/nesneye uzanır ve kavrar", "Ellerini orta hatta birleştirir"],
-      "dil": ["Agulama / sesli harf dizileri çıkarır", "Sesin geldiği yöne başını çevirir"],
-      "sosyal_duygusal": ["Karşılıklı gülümser ve sesli güler", "Bakım vereni tanır ve göz teması kurar"]
+      "kaba_motor": ["Tutulduğunda başını dik ve sabit tutar", "Yüzüstü yatarken dirsekleri üzerinde yükselir"],
+      "ince_motor": ["Elindeki oyuncağı tutar, sallar ve ellerini ağzına götürür"],
+      "dil": ["Agulama ('ooo', 'aahh') sesleri çıkarır", "Sesinizi duyduğunda başını size doğru çevirir"],
+      "sosyal_duygusal": ["Dikkat çekmek için kendiliğinden gülümser", "Güldürmeye çalıştığınızda kıkırdar"]
     },
     {
       "yas_ay_min": 6,
       "yas_ay_maks": 8,
-      "kaba_motor": ["Destekli ve giderek desteksiz oturur", "Her iki yöne yuvarlanır"],
-      "ince_motor": ["Nesneleri bir elden diğerine geçirir", "Avuç içiyle nesneleri kavrar"],
-      "dil": ["Hece tekrarları (ba-ba, da-da, ma-ma) başlar", "Adına tepki verir"],
-      "sosyal_duygusal": ["Yabancıları ayırt etmeye başlar", "Ce-e oyunundan hoşlanır"]
+      "kaba_motor": ["Karından sırta yuvarlanır", "Yüzüstü düz kollarla kendini yukarı iter", "Otururken ellerinden destek alır / desteksiz oturmaya başlar"],
+      "ince_motor": ["İstediği oyuncağa uzanır ve ağzına götürür"],
+      "dil": ["Sırayla karşılıklı sesler çıkarır", "Dudaklarıyla balon/titreşim sesleri ve neşeli çığlıklar çıkarır"],
+      "sosyal_duygusal": ["Tanıdık kişileri ayırt eder", "Aynada kendine bakmaktan hoşlanır ve güler"]
     },
     {
       "yas_ay_min": 9,
       "yas_ay_maks": 12,
-      "kaba_motor": ["Desteksiz sağlam oturur, emekler", "Tutunarak ayağa kalkar ve sıralar"],
-      "ince_motor": ["Baş ve işaret parmağıyla (kıskaç) küçük nesneyi tutar", "İşaret parmağıyla gösterir"],
-      "dil": ["Anlamlı 1–3 kelime söyler", "Basit tek aşamalı komutu ('ver', 'gel') anlar"],
-      "sosyal_duygusal": ["Baş-baş / el sallama taklidi yapar", "Ortak dikkat (gösterdiği şeye baktırma) kurar"]
+      "kaba_motor": ["Yardımsız oturma pozisyonuna geçer ve desteksiz oturur", "Mobilyalara tutunarak ayağa kalkar ve sıralar"],
+      "ince_motor": ["Nesneleri bir elden diğerine geçirir", "Baş ve işaret parmağıyla küçük nesneyi alır (kıskaç)"],
+      "dil": ["'mamamam' / 'bababab' gibi heceler çıkarır veya 'anne/baba' der", "Adı söylendiğinde bakar, el sallar"],
+      "sosyal_duygusal": ["Yabancılara karşı utangaç/çekingen davranır", "Ce-e ve el çırpma oyunları oynar"]
     },
     {
       "yas_ay_min": 13,
       "yas_ay_maks": 24,
-      "kaba_motor": ["Bağımsız yürür ve 18–24 ayda koşar", "Yardımla merdiven çıkar"],
-      "ince_motor": ["2–4 küple kule yapar", "Kaşık kullanmaya ve karalama yapmaya başlar"],
-      "dil": ["18 ayda en az 10–20 kelime, 24 ayda 2 kelimelik cümleler kurar", "Vücut bölümlerini gösterir"],
-      "sosyal_duygusal": ["Basit ev işlerini taklit eder", "Diğer çocukların yanında paralel oyun oynar"]
+      "kaba_motor": ["Bağımsız yürür, 18–24 ayda koşar ve topa tekme atar"],
+      "ince_motor": ["Kaşıkla yemeye çalışır, karalama yapar"],
+      "dil": ["18 ayda anne/baba dışında ≥3 kelime söyler, 24 ayda 2 kelimeli cümle kurar ('süt ver')"],
+      "sosyal_duygusal": ["İlgi çekici bir şeyi göstermek için işaret eder", "Diğer çocukları fark eder ve duygulara tepki verir"]
     },
     {
       "yas_ay_min": 25,
       "yas_ay_maks": 60,
-      "kaba_motor": ["Tek ayak üzerinde kısa süre durur, zıplar", "Üç tekerlekli bisiklet sürer / merdiveni almaşık çıkar"],
-      "ince_motor": ["Daire/artı çizer", "Makas ve kalem tutuşu gelişir"],
-      "dil": ["3–4+ kelimeli anlaşılır cümleler kurar", "'Neden/ne' soruları sorar, kısa öykü anlatır"],
-      "sosyal_duygusal": ["Yaşıtlarıyla kurallı/işbirlikçi oyun oynar", "Kendi giyinme/özbakım becerileri gelişir"]
+      "kaba_motor": ["Zıplar, çatal kullanır, 3–4 yaşta tek ayak üzerinde durur"],
+      "ince_motor": ["Daire çizer, bazı kıyafetlerini yardımsız giyer/çıkarır"],
+      "dil": ["Karşılıklı en az 2 sıra sohbet sürdürür, 'kim/ne/nerede' soruları sorar"],
+      "sosyal_duygusal": ["Diğer çocuklarla birlikte oyunlara katılır, hayali oyun kurar"]
+    }
+  ],
+  "cdc2022_aylik": [
+    {
+      "hedef_ay": 1,
+      "yas_ay_min": 0,
+      "yas_ay_maks": 1.5,
+      "maddeler": [
+        { "id": "cdc_1m_soc_1", "domain": "Sosyal/Duygusal", "text": "Kucağa alındığında veya yumuşak sesle konuşulduğunda sakinleşir", "matchKeywords": ["sakinleşiyor", "yüzüne bakıyor", "göz teması"] },
+        { "id": "cdc_1m_lng_1", "domain": "Dil/İletişim", "text": "Yüksek seslere irkilir / tepki verir ve açlık-rahatsızlık ağlaması aktiftir", "matchKeywords": ["sese tepki", "irkiliyor", "duyuyor"] },
+        { "id": "cdc_1m_cog_1", "domain": "Bilişsel", "text": "15–30 cm mesafedeki yüze ve ışığa kısa süreli odaklanır", "matchKeywords": ["odaklanıyor", "izliyor", "takip ediyor"] },
+        { "id": "cdc_1m_mot_1", "domain": "Hareket/Fiziksel", "text": "Kol ve bacaklarını simetrik hareket ettirir, yüzüstü başını kısa süre yana çevirir", "matchKeywords": ["simetrik hareket", "başını çeviriyor", "tonus doğal"] }
+      ]
+    },
+    {
+      "hedef_ay": 2,
+      "yas_ay_min": 1.6,
+      "yas_ay_maks": 3,
+      "maddeler": [
+        { "id": "cdc_2m_soc_1", "domain": "Sosyal/Duygusal", "text": "Onunla konuştuğunuzda veya gülümsediğinizde gülümseyerek karşılık verir (sosyal gülümseme)", "matchKeywords": ["gülümsüyor", "sosyal gülümseme", "gülüyor"] },
+        { "id": "cdc_2m_soc_2", "domain": "Sosyal/Duygusal", "text": "Yüzünüze bakar ve sizi gördüğünde mutlu görünür", "matchKeywords": ["yüzüne bakıyor", "göz teması"] },
+        { "id": "cdc_2m_lng_1", "domain": "Dil/İletişim", "text": "Ağlama dışında küçük sesler çıkarır ve yüksek seslere tepki verir", "matchKeywords": ["ses çıkarıyor", "aguluyor", "sese tepki"] },
+        { "id": "cdc_2m_cog_1", "domain": "Bilişsel", "text": "Hareket ettiğinizde gözleriyle sizi izler ve birkaç saniye bir oyuncağa bakar", "matchKeywords": ["gözle takip", "izliyor", "takip ediyor"] },
+        { "id": "cdc_2m_mot_1", "domain": "Hareket/Fiziksel", "text": "Yüzüstü yatarken başını kaldırır ve iki kolunu/bacağını eşit hareket ettirir", "matchKeywords": ["başını kaldırıyor", "yüzüstü başını", "ellerini açıyor"] }
+      ]
+    },
+    {
+      "hedef_ay": 4,
+      "yas_ay_min": 3.1,
+      "yas_ay_maks": 5,
+      "maddeler": [
+        { "id": "cdc_4m_soc_1", "domain": "Sosyal/Duygusal", "text": "Dikkatinizi çekmek için kendiliğinden gülümser ve güldürdüğünüzde kıkırdar", "matchKeywords": ["gülümsüyor", "kıkırdıyor", "sesli gülüyor"] },
+        { "id": "cdc_4m_lng_1", "domain": "Dil/İletişim", "text": "'ooo', 'aahh' gibi agulama sesleri çıkarır ve sesinize doğru başını çevirir", "matchKeywords": ["aguluyor", "ses çıkarıyor", "sese dönüyor"] },
+        { "id": "cdc_4m_cog_1", "domain": "Bilişsel", "text": "Acıktığında meme/biberonu görünce ağzını açar ve kendi ellerini ilgiyle inceler", "matchKeywords": ["ellerini inceliyor", "ağzını açıyor"] },
+        { "id": "cdc_4m_mot_1", "domain": "Hareket/Fiziksel", "text": "Tutulduğunda başını desteksiz sabit tutar, eline verilen oyuncağı kavrar ve dirsekleri üzerinde doğrulur", "matchKeywords": ["başını tutuyor", "baş kontrolü tam", "oyuncağı tutuyor", "kavrar"] }
+      ]
+    },
+    {
+      "hedef_ay": 6,
+      "yas_ay_min": 5.1,
+      "yas_ay_maks": 7.5,
+      "maddeler": [
+        { "id": "cdc_6m_soc_1", "domain": "Sosyal/Duygusal", "text": "Tanıdık kişileri bilir, aynada kendine bakmaktan hoşlanır ve sesli güler", "matchKeywords": ["tanıyor", "aynaya bakıyor", "sesli gülüyor", "gülümsüyor"] },
+        { "id": "cdc_6m_lng_1", "domain": "Dil/İletişim", "text": "Sizinle sırayla sesler çıkarır, neşeli çığlıklar ve hece başlangıçları çıkarır", "matchKeywords": ["heceliyor", "karşılıklı ses", "sesler çıkarıyor", "aguluyor"] },
+        { "id": "cdc_6m_cog_1", "domain": "Bilişsel", "text": "İstediği oyuncağa uzanır, nesneleri keşfetmek için ağzına götürür", "matchKeywords": ["uzanıyor", "ağzına götürüyor", "elden ele"] },
+        { "id": "cdc_6m_mot_1", "domain": "Hareket/Fiziksel", "text": "Karından sırta yuvarlanır, yüzüstü düz kollarla yükselir ve destekli/desteksiz oturmaya başlar", "matchKeywords": ["oturuyor", "desteksiz oturuyor", "destekli oturuyor", "yuvarlanıyor", "dönüyor"] }
+      ]
+    },
+    {
+      "hedef_ay": 9,
+      "yas_ay_min": 7.6,
+      "yas_ay_maks": 10.5,
+      "maddeler": [
+        { "id": "cdc_9m_soc_1", "domain": "Sosyal/Duygusal", "text": "Yabancılara karşı çekingen/utangaç davranır ve adı söylendiğinde tepki verir", "matchKeywords": ["adına bakıyor", "yabancılıyor", "adına tepki"] },
+        { "id": "cdc_9m_lng_1", "domain": "Dil/İletişim", "text": "'mamamam', 'bababab' gibi farklı hece dizileri çıkarır (heceliyor)", "matchKeywords": ["heceliyor", "ba-ba", "ma-ma", "dede"] },
+        { "id": "cdc_9m_cog_1", "domain": "Bilişsel", "text": "Düşen nesneyi gözüyle arar ve iki nesneyi birbirine vurur", "matchKeywords": ["düşeni arıyor", "birbirine vuruyor"] },
+        { "id": "cdc_9m_mot_1", "domain": "Hareket/Fiziksel", "text": "Yardımsız oturma pozisyonuna geçer, desteksiz oturur ve nesneleri bir elden diğerine geçirir", "matchKeywords": ["desteksiz oturuyor", "oturuyor", "elden ele", "emekliyor"] }
+      ]
+    },
+    {
+      "hedef_ay": 12,
+      "yas_ay_min": 10.6,
+      "yas_ay_maks": 14,
+      "maddeler": [
+        { "id": "cdc_12m_soc_1", "domain": "Sosyal/Duygusal", "text": "Sizinle el çırpma / ce-e gibi oyunlar oynar", "matchKeywords": ["ce-e", "alkış", "el çırpıyor"] },
+        { "id": "cdc_12m_lng_1", "domain": "Dil/İletişim", "text": "'Güle güle' için el sallar, 'anne/baba' der ve 'hayır' dendiğinde duraksar", "matchKeywords": ["el sallıyor", "anne diyor", "baba diyor", "kelime söylüyor"] },
+        { "id": "cdc_12m_cog_1", "domain": "Bilişsel", "text": "Bir nesneyi kutunun/kabın içine koyar ve sakladığınız oyuncağı arar", "matchKeywords": ["kutuya koyuyor", "saklananı buluyor"] },
+        { "id": "cdc_12m_mot_1", "domain": "Hareket/Fiziksel", "text": "Tutunarak ayağa kalkar, mobilyalara tutunarak sıralar ve baş-işaret parmağıyla (kıskaç) küçük nesneyi alır", "matchKeywords": ["tutunarak kalkıyor", "sıralıyor", "yürüyor", "kıskaç"] }
+      ]
+    },
+    {
+      "hedef_ay": 18,
+      "yas_ay_min": 14.1,
+      "yas_ay_maks": 21,
+      "maddeler": [
+        { "id": "cdc_18m_soc_1", "domain": "Sosyal/Duygusal", "text": "İlginç bir şeyi size göstermek için işaret parmağıyla gösterir (ortak dikkat)", "matchKeywords": ["işaret ediyor", "parmakla gösteriyor", "ortak dikkat"] },
+        { "id": "cdc_18m_lng_1", "domain": "Dil/İletişim", "text": "'Anne/baba' dışında en az 3 kelime söyler ve jest olmadan tek aşamalı komutu yerine getirir", "matchKeywords": ["kelime söylüyor", "komut alıyor", "konuşuyor"] },
+        { "id": "cdc_18m_cog_1", "domain": "Bilişsel", "text": "Süpürmek/silmek gibi ev işlerini taklit eder ve oyuncaklarla basit amacına uygun oynar", "matchKeywords": ["taklit ediyor", "oyuncakla oynuyor"] },
+        { "id": "cdc_18m_mot_1", "domain": "Hareket/Fiziksel", "text": "Kimseye tutunmadan bağımsız yürür, bardaktan içer ve karalama yapar", "matchKeywords": ["yürüyor", "bağımsız yürüyor", "karalama yapıyor", "bardaktan içiyor"] }
+      ]
+    },
+    {
+      "hedef_ay": 24,
+      "yas_ay_min": 21.1,
+      "yas_ay_maks": 32,
+      "maddeler": [
+        { "id": "cdc_24m_soc_1", "domain": "Sosyal/Duygusal", "text": "Başkaları üzüldüğünde fark eder ve yeni durumlarda tepkinizi görmek için yüzünüze bakar", "matchKeywords": ["duyguları fark ediyor", "yüzüne bakıyor"] },
+        { "id": "cdc_24m_lng_1", "domain": "Dil/İletişim", "text": "En az 2 kelimeyi birleştirir ('daha süt', 'top ver') ve kitaptaki resimleri/vücut bölümlerini gösterir", "matchKeywords": ["iki kelimeli cümle", "cümle kuruyor", "resimleri gösteriyor"] },
+        { "id": "cdc_24m_cog_1", "domain": "Bilişsel", "text": "Bir elinde bir şey tutarken diğer eliyle kapak açar / düğmeye basar ve birden fazla oyuncakla oynar", "matchKeywords": ["düğmeye basıyor", "kapak açıyor"] },
+        { "id": "cdc_24m_mot_1", "domain": "Hareket/Fiziksel", "text": "Koşar, topa tekme atar, birkaç basamak yürüyerek çıkar ve kaşıkla yemek yer", "matchKeywords": ["koşuyor", "topa vuruyor", "kaşık kullanıyor", "merdiven çıkıyor"] }
+      ]
+    },
+    {
+      "hedef_ay": 36,
+      "yas_ay_min": 32.1,
+      "yas_ay_maks": 60,
+      "maddeler": [
+        { "id": "cdc_36m_soc_1", "domain": "Sosyal/Duygusal", "text": "Diğer çocukları fark edip oyunlarına katılır, ayrılık sonrası 10 dakika içinde sakinleşir", "matchKeywords": ["yaşıtlarıyla oynuyor", "arkadaşlarıyla oynuyor"] },
+        { "id": "cdc_36m_lng_1", "domain": "Dil/İletişim", "text": "Karşılıklı en az 2 sıra konuşma sürdürür, adını söyler ve konuşması çoğu zaman anlaşılır", "matchKeywords": ["sohbet ediyor", "adını söylüyor", "cümle kuruyor"] },
+        { "id": "cdc_36m_cog_1", "domain": "Bilişsel", "text": "Gösterildiğinde daire çizer ve 'sıcak / dokunma' uyarısıyla tehlikeden uzak durur", "matchKeywords": ["daire çiziyor", "resim yapıyor"] },
+        { "id": "cdc_36m_mot_1", "domain": "Hareket/Fiziksel", "text": "Çatal kullanır, boncuk dizer ve bazı kıyafetlerini kendi başına giyer", "matchKeywords": ["çatal kullanıyor", "kendi giyiniyor", "zıplıyor"] }
+      ]
     }
   ]
 }

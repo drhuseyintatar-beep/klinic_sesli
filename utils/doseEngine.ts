@@ -1,6 +1,14 @@
 import formularyJson from '../data/formulary.json';
 import otcFormularyJson from '../data/otc_formulary.json';
 import {
+  IronCategory,
+  IronModeKind,
+  ProphylaxisData,
+  ProphylaxisStatus,
+  getProphylaxisData,
+  getProphylaxisStatus,
+} from './prophylaxisData';
+import {
   BlockedDrugNotice,
   DoseCalculationResult,
   FormularyDrug,
@@ -742,6 +750,58 @@ export function calculateOtcDose(params: {
     };
   }
 
+  // Yaşa kademeli elementel mg (örn. Elementel Çinko: <6 ay 10 mg/gün, ≥6 ay 20 mg/gün, 10–14 gün)
+  if (
+    product.doz_tipi === 'yas_kademeli_mg' &&
+    product.yas_kademeli_doz &&
+    secilenForm.konsantrasyon_mg_ml
+  ) {
+    const isSixMonthsOrOlder = ageDays >= 180;
+    const dailyMg = isSixMonthsOrOlder
+      ? product.yas_kademeli_doz.alti_ay_ustu_mg_gun
+      : product.yas_kademeli_doz.alti_ay_alti_mg_gun;
+    const mlPerDose = roundToStep(
+      dailyMg / secilenForm.konsantrasyon_mg_ml,
+      secilenForm.olcek_adimi_ml
+    );
+    const ageBandLabel = isSixMonthsOrOlder ? '≥6 ay' : '<6 ay';
+    const summaryLine = `${ageBandLabel} protokolü: ${dailyMg} mg/gün → ${formatTrNumber(
+      mlPerDose
+    )} mL (${secilenForm.konsantrasyon_etiketi}) × 10–14 gün`;
+
+    return {
+      drugId: product.id,
+      etkinMadde: product.etkin_madde,
+      secilenForm,
+      status: 'UYGUN',
+      kilitli: false,
+      mgPerDose: dailyMg,
+      mlPerDose,
+      dailyTotalMg: dailyMg,
+      frequencyPerDay: product.gunluk_siklik,
+      durationDays: product.sure_siniri_gun,
+      estimatedBottlesOrBoxes: 1,
+      recommendedMgKg: null,
+      maxDoseCapped: false,
+      manualOverrideActive: false,
+      engineSuggestedMgPerDose: dailyMg,
+      engineSuggestedMlPerDose: mlPerDose,
+      kiloUsedKg: weightKg,
+      kiloSource: weightSource,
+      formulaSummaryLine: summaryLine,
+      displayDoseLine: `Doz: ${dailyMg} mg (${formatTrNumber(
+        mlPerDose
+      )} mL) × 1/gün × 10–14 gün`,
+      familyPlainDoseLine: `Günde 1 kez ${formatTrNumber(
+        mlPerDose
+      )} mL (${dailyMg} mg elementel çinko), 10–14 gün boyunca kutudaki ölçekle veriniz.`,
+      calculationSteps: [summaryLine],
+      warnings,
+      redAlerts,
+      formularyVersion: OTC_FORMULARY_VERSION,
+    };
+  }
+
   // ORS: 10 mL/kg her sulu dışkı sonrası (deterministik kilo hesabı)
   if (product.doz_tipi === 'sase_plani') {
     const mlPerStool =
@@ -817,6 +877,103 @@ export function calculateOtcDose(params: {
 }
 
 /**
+ * Reçete A'daki bir ilaç ile Reçete B'deki (OTC) bir ürün arasında etkin madde
+ * veya terapötik sınıf mükerrerliği (ör. çift sistemik çinko, çift antipiretik,
+ * çift antihistaminik) olup olmadığını kontrol eder.
+ */
+export function detectRxAndOtcOverlap(
+  rxDrug: FormularyDrug,
+  otcProduct: OtcFormularyProduct
+): { overlaps: boolean; reason?: string } {
+  const rxIng = rxDrug.etkin_madde.toLocaleLowerCase('tr-TR');
+  const otcIng = otcProduct.etkin_madde.toLocaleLowerCase('tr-TR');
+  const rxClass = rxDrug.ilac_sinifi.toLocaleLowerCase('tr-TR');
+  const otcCat = otcProduct.kategori.toLocaleLowerCase('tr-TR');
+
+  // 1) Doğrudan aynı etkin madde (örn. Parasetamol <-> Parasetamol)
+  if (
+    otcProduct.doz_tipi !== 'topikal' &&
+    (rxIng.includes(otcIng) || otcIng.includes(rxIng))
+  ) {
+    return {
+      overlaps: true,
+      reason: `"${otcProduct.etkin_madde}" etkin maddesi Reçete A'da zaten mevcut (${rxDrug.etkin_madde}).`,
+    };
+  }
+
+  // 2) Sistemik Çinko mükerrerliği (topikal çinko oksit pişik kremi hariç!)
+  const rxIsSystemicZinc =
+    rxDrug.yol === 'PO' &&
+    (rxDrug.id.includes('cinko') || rxIng.includes('elementel çinko') || rxIng.includes('çinko sülfat'));
+  const otcIsSystemicZinc =
+    otcProduct.doz_tipi !== 'topikal' &&
+    (otcProduct.id.includes('cinko') || otcIng.includes('elementel çinko'));
+  if (rxIsSystemicZinc && otcIsSystemicZinc) {
+    return {
+      overlaps: true,
+      reason: `Sistemik elementel çinko Reçete A'da (${rxDrug.etkin_madde}) yer aldığı için çift çinko dozunu önlemek üzere mükerrer tespit edildi.`,
+    };
+  }
+
+  // 3) Antipiretik / Analjezik sınıf çakışması
+  const rxIsAntipyretic = rxClass.includes('antipiretik') || rxIng.includes('parasetamol') || rxIng.includes('ibuprofen');
+  const otcIsAntipyretic =
+    otcProduct.doz_tipi === 'mg_kg_doz' &&
+    (otcCat.includes('antipiretik') || otcIng.includes('parasetamol') || otcIng.includes('ibuprofen'));
+  if (rxIsAntipyretic && otcIsAntipyretic) {
+    return {
+      overlaps: true,
+      reason: `Reçete A'da antipiretik (${rxDrug.etkin_madde}) varken Reçete B'de ikinci antipiretik (${otcProduct.etkin_madde}) çakışması saptandı.`,
+    };
+  }
+
+  // 4) Sistemik Antihistaminik sınıf çakışması
+  const rxIsAntihistamine =
+    rxClass.includes('antihistaminik') ||
+    /(setirizin|desloratadin|levosetirizin|hidroksizin|klorfeniramin)/.test(rxIng);
+  const otcIsAntihistamine =
+    otcCat.includes('antihistaminik') ||
+    /(setirizin|desloratadin|levosetirizin|hidroksizin|klorfeniramin|difenhidramin)/.test(otcIng);
+  if (rxIsAntihistamine && otcIsAntihistamine) {
+    return {
+      overlaps: true,
+      reason: `Reçete A ve Reçete B arasında mükerrer antihistaminik çakışması saptandı.`,
+    };
+  }
+
+  return { overlaps: false };
+}
+
+/**
+ * Reçete B'ye otomatik eklenen OTC önerilerinden Reçete A ile mükerrer olanları ayıklar.
+ */
+export function deduplicateOtcAgainstReceteA(params: {
+  receteA: PrescriptionDraftItem[];
+  candidateOtcItems: OtcDraftItem[];
+}): {
+  filteredOtcItems: OtcDraftItem[];
+  skippedDuplicates: string[];
+} {
+  const activeRx = params.receteA.filter((i) => i.hekimOnayDurumu !== 'reddedildi');
+  const filteredOtcItems: OtcDraftItem[] = [];
+  const skippedDuplicates: string[] = [];
+
+  for (const otc of params.candidateOtcItems) {
+    const conflictRx = activeRx.find(
+      (rx) => detectRxAndOtcOverlap(rx.drug, otc.product).overlaps
+    );
+    if (conflictRx) {
+      const detail = detectRxAndOtcOverlap(conflictRx.drug, otc.product).reason!;
+      skippedDuplicates.push(detail);
+      continue;
+    }
+    filteredOtcItems.push(otc);
+  }
+
+  return { filteredOtcItems, skippedDuplicates };
+}
+
+/**
  * Önceki ilaçlar (örn. seftriakson), alerjiler ve Reçete A ↔ Reçete B etkin madde tekrarı / etkileşim kontrolü.
  */
 export function evaluateMedicationConflicts(params: {
@@ -879,23 +1036,19 @@ export function evaluateMedicationConflicts(params: {
     };
   });
 
-  // Reçete A ve B arasında etkin madde tekrarı (örn. Parasetamol hem A hem B'de varsa)
-  const activeRxIngredients = updatedA
-    .filter((i) => i.hekimOnayDurumu !== 'reddedildi')
-    .map((i) => i.drug.etkin_madde.toLowerCase());
+  // Reçete A ve B arasında etkin madde / sınıf tekrarı (çift çinko, antipiretik, antihistaminik vb.)
+  const activeRxItems = updatedA.filter((i) => i.hekimOnayDurumu !== 'reddedildi');
 
   const updatedB = params.receteB.map((otcItem) => {
     const warnings = [...otcItem.cakismaUyarilari];
-    const otcIngLower = otcItem.product.etkin_madde.toLowerCase();
 
-    if (
-      activeRxIngredients.some(
-        (rxIng) => rxIng.includes(otcIngLower) || otcIngLower.includes(rxIng)
-      )
-    ) {
-      const msg = `MÜKERRER ETKİN MADDE UYARISI: "${otcItem.product.etkin_madde}" hem Reçete A (Hekim Reçetesi) hem Reçete B (OTC) içinde yer alıyor! Çift doz toksisitesini önlemek için yalnızca birini seçiniz.`;
-      warnings.push(msg);
-      crossWarnings.push(msg);
+    for (const rxItem of activeRxItems) {
+      const overlap = detectRxAndOtcOverlap(rxItem.drug, otcItem.product);
+      if (overlap.overlaps) {
+        const msg = `MÜKERRER ETKİN MADDE / SINIF UYARISI: ${overlap.reason} Çift doz riskini önlemek için yalnızca birini seçiniz.`;
+        warnings.push(msg);
+        crossWarnings.push(msg);
+      }
     }
 
     return {
@@ -1036,9 +1189,9 @@ export function buildSafeDualPrescriptionDraft(params: {
 
     const ticariMetin =
       product.ticari_urun_ornekleri.length > 0
-        ? `Örnek ürün: ${product.ticari_urun_ornekleri.join(
-            ', '
-          )} — örnek ürün, eşdeğerleri olabilir (${product.ruhsat_satis_durumu})`
+        ? `Örnek ürün: ${product.ticari_urun_ornekleri
+            .slice(0, 3)
+            .join(', ')} — örnek ürün, eşdeğerleri olabilir (${product.ruhsat_satis_durumu})`
         : `Eşdeğer TİTCK ruhsatlı ürün (${product.ruhsat_satis_durumu})`;
 
     receteBRaw.push({
@@ -1166,6 +1319,207 @@ export function sanitizeLlmNumbersInText(
   }
 
   return { sanitizedText: output, corrections };
+}
+
+export const IRON_PROPHYLAXIS_DRUG_ID = 'demir_profilaksi_receteli';
+export const VITAMIN_D_OTC_ID = 'otc_d_vitamini_profilaksi';
+
+export interface IronProphylaxisResult {
+  item: PrescriptionDraftItem | null;
+  modeId: string | null;
+  modeKind: IronModeKind | null;
+  category: IronCategory;
+  note: string | null;
+  dataStatus: ProphylaxisStatus;
+}
+
+/**
+ * Elementer demir profilaksisi — saf deterministik hesap. TÜM sayılar `data/prophylaxis.json`dan gelir.
+ * İki mod: (a) fixed_mg_day, (b) mg_per_kg_day; hangisinin aktif olduğu dosyadaki `active` alanından okunur.
+ * verified:false iken hiçbir doz hesaplanmaz.
+ */
+export function calculateIronProphylaxisDraft(params: {
+  weightKg: number | null;
+  weightSource: WeightSourceBadge;
+  ageDays: number | null;
+  category: IronCategory;
+  data?: ProphylaxisData;
+}): IronProphylaxisResult {
+  const data = params.data ?? getProphylaxisData();
+  const dataStatus = getProphylaxisStatus(data);
+  const base = {
+    item: null,
+    modeId: null,
+    modeKind: null,
+    category: params.category,
+    dataStatus,
+  };
+  if (!dataStatus.usable) return { ...base, note: dataStatus.message };
+
+  const iron = data.items.iron;
+  const mode = iron.modes.find((m) => m.active && m.appliesTo === params.category);
+  if (!mode) {
+    return {
+      ...base,
+      note: `Dosyada "${params.category}" kategorisi için aktif demir modu tanımlı değil; doz hesaplanmadı.`,
+    };
+  }
+  if (params.ageDays === null) {
+    return { ...base, note: 'Yaş bilgisi eksik – demir profilaksisi hesaplanamadı.' };
+  }
+  if (params.ageDays < mode.minAgeDays) {
+    return {
+      ...base,
+      modeId: mode.id,
+      modeKind: mode.mode,
+      note: `Dosyadaki başlangıç yaşı (${mode.minAgeDays} gün) öncesi – demir profilaksisine henüz başlanmaz.`,
+    };
+  }
+  if (params.ageDays > mode.maxAgeDays) {
+    return {
+      ...base,
+      modeId: mode.id,
+      modeKind: mode.mode,
+      note: `Dosyadaki üst yaş sınırı (${mode.maxAgeDays} gün) aşıldı – bu mod için doz hesaplanmadı.`,
+    };
+  }
+
+  const formId = `demir_profilaksi_${mode.id}`;
+  const drug: FormularyDrug = {
+    id: IRON_PROPHYLAXIS_DRUG_ID,
+    etkin_madde: 'Elementer Demir (Profilaksi / prophylaxis.json)',
+    ticari_ornekler: [],
+    endikasyonlar: [],
+    doz_baz: mode.mode === 'fixed_mg_day' ? 'sabit_mg_gun' : 'mg_kg_doz',
+    sabit_mg_gun: mode.mode === 'fixed_mg_day' ? mode.mgPerDay : undefined,
+    mg_kg_doz: mode.mode === 'mg_per_kg_day' ? mode.mgPerKgPerDay : undefined,
+    gunluk_bolunme: 1,
+    varsayilan_gun: 30,
+    maks_tek_doz_mg: mode.maxMgPerDay,
+    maks_gunluk_doz_mg: mode.maxMgPerDay,
+    yol: 'PO',
+    formlar: [
+      {
+        form_id: formId,
+        ad: iron.product.label,
+        tip: 'damla',
+        konsantrasyon_mg_ml: iron.product.concentrationMgPerMl,
+        konsantrasyon_etiketi: `${formatTrNumber(iron.product.concentrationMgPerMl)} mg/mL`,
+        olcek_adimi_ml: iron.product.scaleStepMl,
+      },
+    ],
+    min_yas_gun: mode.minAgeDays,
+    kontrendikasyonlar: ['Hemokromatozis / hemosiderozis', 'Demir yüklenmesi olan anemiler'],
+    etkilesimler: ['cinko_preparatlari', 'kalsiyum_sut_urunleri'],
+    ilac_sinifi: 'demir_profilaksi',
+    antibiyotik_mi: false,
+    yuksek_risk: false,
+    engelli: false,
+    kaynak_notu: `Kaynak: ${data.source.name} (${data.source.edition}) – ${data.source.url}`,
+  };
+  const doz = calculateRxDose({
+    drug,
+    weightKg: params.weightKg,
+    weightSource: params.weightSource,
+    ageDays: params.ageDays,
+    selectedFormId: formId,
+  });
+  return {
+    ...base,
+    item: {
+      kalemId: `RX-${IRON_PROPHYLAXIS_DRUG_ID}`,
+      drug,
+      secilenFormId: formId,
+      dozSonucu: doz,
+      yol: drug.yol,
+      antibiyotikHekimEvetOnayi: false,
+      cakismaUyarilari: [],
+      hekimOnayDurumu: 'bekliyor',
+      elleDuzenlendiMi: false,
+    },
+    modeId: mode.id,
+    modeKind: mode.mode,
+    note: null,
+  };
+}
+
+export interface VitaminDProphylaxisResult {
+  item: OtcDraftItem | null;
+  iuText: string | null;
+  dropText: string | null;
+  note: string | null;
+  dataStatus: ProphylaxisStatus;
+}
+
+/**
+ * D vitamini profilaksisi — yaş üst sınırı ve doz aralığı `data/prophylaxis.json`dan gelir.
+ * Dosyada tanımlı yaş kuralı yoksa (ör. 12 ay üstü) KAYNAKSIZ VARSAYILAN KULLANILMAZ.
+ */
+export function buildVitaminDProphylaxisDraft(params: {
+  ageDays: number | null;
+  data?: ProphylaxisData;
+}): VitaminDProphylaxisResult {
+  const data = params.data ?? getProphylaxisData();
+  const dataStatus = getProphylaxisStatus(data);
+  const none = { item: null, iuText: null, dropText: null, dataStatus };
+  if (!dataStatus.usable) return { ...none, note: dataStatus.message };
+  if (params.ageDays === null) {
+    return { ...none, note: 'Yaş bilgisi eksik – D vitamini profilaksisi hesaplanamadı.' };
+  }
+  const vd = data.items.vitaminD;
+  const rule = vd.ageRules.find(
+    (r) => params.ageDays! >= r.minAgeDays && params.ageDays! <= r.maxAgeDays
+  );
+  if (!rule) {
+    return {
+      ...none,
+      note: `Dosyada ${params.ageDays}. gün için D vitamini doz aralığı tanımlı değil; kaynaksız varsayılan kullanılmaz, doz hesaplanmadı.`,
+    };
+  }
+  const product = findOtcProductById(VITAMIN_D_OTC_ID);
+  if (!product) return { ...none, note: 'D vitamini OTC ürün kaydı bulunamadı.' };
+
+  const range = (a: number, b: number, unit: string) =>
+    a === b ? `${formatTrNumber(a)} ${unit}` : `${formatTrNumber(a)}–${formatTrNumber(b)} ${unit}`;
+  const iuText = range(rule.iuPerDayMin, rule.iuPerDayMax, 'IU/gün');
+  const dropText = `${range(
+    rule.iuPerDayMin / vd.product.iuPerDrop,
+    rule.iuPerDayMax / vd.product.iuPerDrop,
+    'damla'
+  )} (${vd.product.label}; ${formatTrNumber(vd.product.iuPerDrop)} IU/damla)`;
+
+  const baseDose = calculateOtcDose({
+    product,
+    weightKg: null,
+    weightSource: 'BELİRTİLMEDİ',
+    ageDays: params.ageDays,
+  });
+  const dozSonucu: DoseCalculationResult = {
+    ...baseDose,
+    status: 'UYGUN',
+    kilitli: false,
+    formulaSummaryLine: `[Ç] prophylaxis.json (${data.source.name}, ${data.source.edition}): ${iuText} → ${dropText}`,
+    displayDoseLine: `Doz: ${iuText} (${dropText}) × 1/gün`,
+    familyPlainDoseLine: `Her gün 1 kez ${iuText} D vitamini (${dropText}) veriniz; ürün etiketindeki IU/damla miktarını kontrol ediniz.`,
+    calculationSteps: [`Kaynak: ${data.source.name} (${data.source.edition}): ${iuText}`],
+  };
+  return {
+    item: {
+      kalemId: `OTC-${product.id}`,
+      product,
+      secilenFormId: product.formlar[0]?.form_id ?? '',
+      dozSonucu,
+      ornekUrunNotu: `Örnek ürün: ${product.ticari_urun_ornekleri.join(', ')} — örnek ürün, eşdeğerleri olabilir (${product.ruhsat_satis_durumu})`,
+      kaynakSorguRozeti: 'Sağlam Çocuk Profilaksisi (doğrulanmış veri dosyası)',
+      cakismaUyarilari: [],
+      hekimOnayDurumu: 'bekliyor',
+      elleDuzenlendiMi: false,
+    },
+    iuText,
+    dropText,
+    note: null,
+    dataStatus,
+  };
 }
 
 /**

@@ -1,4 +1,6 @@
+import { buildPediatricNutritionPlan } from '../services/nutritionPlanService';
 import {
+  APP_AUTHOR_COPYRIGHT,
   canExportClinicalPackage,
   canExportDocument,
   canExportOtcFamilyCard,
@@ -19,10 +21,7 @@ export const DOCUMENT_ORDER: ClinicalDocumentId[] = [
   'on_tani',
   'tetkik_istem',
   'recete',
-  'soap_epikriz',
   'aile_karti',
-  'kontrol_sevk',
-  'rapor_sevk',
 ];
 
 /**
@@ -64,7 +63,7 @@ export function formatAllDocumentsPlainText(pkg: ClinicalPackageResult): string 
     formatDocumentPlainText(pkg.documents[id])
   );
 
-  return `${headerLines.join('\n')}\n\n${sections.join('\n\n----------------------------------------\n\n')}`;
+  return `${headerLines.join('\n')}\n\n${sections.join('\n\n----------------------------------------\n\n')}\n\n© ${APP_AUTHOR_COPYRIGHT}`;
 }
 
 export function formatAllDocumentsMarkdown(pkg: ClinicalPackageResult): string {
@@ -72,7 +71,7 @@ export function formatAllDocumentsMarkdown(pkg: ClinicalPackageResult): string {
     const doc = pkg.documents[id];
     return `## ${doc.order}. ${doc.title}\n\n${doc.markdown.trim()}\n\n> *${MANDATORY_DOCUMENT_FOOTER}*`;
   });
-  return `# PediScribe Klinik Paket\n\n${sections.join('\n\n---\n\n')}`;
+  return `# PediScribe Klinik Paket\n\n${sections.join('\n\n---\n\n')}\n\n---\n*${APP_AUTHOR_COPYRIGHT}*`;
 }
 
 /**
@@ -124,7 +123,8 @@ export function exportClinicalPackagePdfHtml(
   ${redFlagBanner}
   ${cardsHtml}
   <footer style="margin-top:24px;padding-top:12px;border-top:1px solid #94a3b8;font-size:11px;color:#475569;">
-    ${MANDATORY_DOCUMENT_FOOTER}
+    <div>${MANDATORY_DOCUMENT_FOOTER}</div>
+    <div style="margin-top:4px;font-weight:bold;color:#334155;">${APP_AUTHOR_COPYRIGHT}</div>
   </footer>
 </body>
 </html>`;
@@ -170,7 +170,7 @@ export function exportSingleDocument(
     };
   }
 
-  const htmlPayload = `<!doctype html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="tr"><head><meta charset="utf-8"><title>${doc.title}</title></head><body><h2>${doc.title}</h2><pre style="font-family:Arial,sans-serif;white-space:pre-wrap;">${doc.content}</pre><hr/><p style="font-size:11px;">${MANDATORY_DOCUMENT_FOOTER}</p></body></html>`;
+  const htmlPayload = `<!doctype html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="tr"><head><meta charset="utf-8"><title>${doc.title}</title></head><body><h2>${doc.title}</h2><pre style="font-family:Arial,sans-serif;white-space:pre-wrap;">${doc.content}</pre><hr/><p style="font-size:11px;">${MANDATORY_DOCUMENT_FOOTER}<br/><strong>${APP_AUTHOR_COPYRIGHT}</strong></p></body></html>`;
 
   return {
     ok: true,
@@ -210,7 +210,12 @@ export function exportOtcFamilyCardPdfHtml(
   const otcRows = approvedOtc
     .map(
       (item) => `<div style="border:1px solid #cbd5e1;border-radius:6px;padding:10px;margin-bottom:10px;">
-        <strong>${item.product.etkin_madde}</strong> <span style="font-size:12px;color:#475569;">(${item.ornekUrunNotu})</span><br/>
+        <strong>${item.product.etkin_madde}</strong> <span style="font-size:12px;color:#475569;">(${item.ornekUrunNotu})</span>
+        ${
+          item.kaynakSorguRozeti
+            ? `<div style="font-size:11px;color:#047857;font-weight:bold;margin-top:2px;">${item.kaynakSorguRozeti}</div>`
+            : ''
+        }
         <div style="margin-top:4px;"><strong>Kullanım:</strong> ${item.dozSonucu.familyPlainDoseLine}</div>
         <div style="font-size:12px;margin-top:4px;">
           • <strong>Ne zaman başlanır:</strong> ${item.product.aile_bilgilendirme.ne_zaman_baslanir}<br/>
@@ -221,6 +226,72 @@ export function exportOtcFamilyCardPdfHtml(
       </div>`
     )
     .join('');
+
+  const returnRedFlagCriteria = Array.from(
+    new Set(
+      approvedOtc.flatMap((i) => i.product.hekime_basvur_esikleri)
+    )
+  );
+
+  const returnCriteriaHtml =
+    returnRedFlagCriteria.length > 0
+      ? `<section style="margin-bottom:14px;background:#fef2f2;border:1.5px solid #dc2626;border-radius:6px;padding:10px;">
+          <h2 style="font-size:14px;color:#991b1b;margin:0 0 6px 0;">🚨 Beklemeden Acile / Hekime Geri Başvuru Kriterleri (Kırmızı Bayraklar)</h2>
+          <ul style="margin:0;padding-left:18px;font-size:12px;color:#7f1d1d;">
+            ${returnRedFlagCriteria.map((c) => `<li>${c}</li>`).join('')}
+          </ul>
+        </section>`
+      : '';
+
+  const wc = pkg.templateMerge?.wellChildProtocol;
+  const esc = (s: string) =>
+    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const hasDiarrheaExport =
+    pkg.state.hasMucoidStool ||
+    pkg.state.hasBloodyStool ||
+    pkg.state.extractedSymptoms.some((s) =>
+      s.toLocaleLowerCase('tr-TR').includes('ishal')
+    );
+  const nutritionPlan = buildPediatricNutritionPlan({
+    ageMonths: pkg.state.weightAge.yasAy,
+    templateId:
+      pkg.templateMerge?.primaryTemplateId ?? (hasDiarrheaExport ? 'age' : 'urti'),
+    hasFever: pkg.state.hasFever,
+    hasDiarrhea: hasDiarrheaExport,
+  });
+  const nutritionPdfSection = `<section style="margin-bottom:14px;background:#f0fdf4;border:1px solid #86efac;border-radius:6px;padding:10px;">
+    <h2 style="font-size:14px;color:#166534;margin:0 0 6px 0;">🥗 ${esc(nutritionPlan.title)}</h2>
+    <div style="font-size:12px;margin-bottom:6px;"><strong>Önerilen Öğün / Beslenme:</strong><ul style="margin:4px 0 0 0;padding-left:18px;">${nutritionPlan.mealSuggestions
+      .map((m) => `<li>${esc(m)}</li>`)
+      .join('')}</ul></div>
+    <div style="font-size:12px;margin-bottom:6px;color:#991b1b;"><strong>Kaçınılması Gerekenler:</strong><ul style="margin:4px 0 0 0;padding-left:18px;">${nutritionPlan.avoidList
+      .map((a) => `<li>${esc(a)}</li>`)
+      .join('')}</ul></div>
+    ${
+      nutritionPlan.practicalNotes.length > 0
+        ? `<div style="font-size:12px;color:#334155;"><strong>Pratik Notlar:</strong> ${esc(
+            nutritionPlan.practicalNotes.join(' ')
+          )}</div>`
+        : ''
+    }
+  </section>`;
+  const wellChildSections = wc
+    ? [
+        wc.familyHipHealthPdfNote
+          ? `<section style="margin-bottom:14px;background:#f0f9ff;border:1px solid #7dd3fc;border-radius:6px;padding:10px;"><h2 style="font-size:14px;margin:0 0 6px 0;">Kalça Sağlığı</h2><p style="font-size:12px;margin:0;">Kundaklama yasağı (bacaklar serbest kurbağa pozisyonunda kalmalı) ve 4–6. haftada kalça ultrasonu randevusu: ${esc(
+              wc.familyHipHealthPdfNote
+            )}</p></section>`
+          : '',
+        wc.familySpecialVaccinesPdfNotes.length > 0
+          ? `<section style="margin-bottom:14px;border:1px solid #cbd5e1;border-radius:6px;padding:10px;"><h2 style="font-size:14px;margin:0 0 6px 0;">ÇEHAD Özel Aşılama Önerileri (İsteğe Bağlı / Aile Bilgilendirme)</h2><ul style="margin:0;padding-left:18px;font-size:12px;">${wc.familySpecialVaccinesPdfNotes
+              .map((n) => `<li>${esc(n)}</li>`)
+              .join('')}</ul></section>`
+          : '',
+        `<section style="margin-bottom:14px;border:1px solid #cbd5e1;border-radius:6px;padding:10px;"><h2 style="font-size:14px;margin:0 0 6px 0;">Aşı Sonrası Bilgilendirme</h2><p style="font-size:12px;margin:0;">${esc(
+          wc.vaccineReactionFamilyNote
+        )}</p></section>`,
+      ].join('')
+    : '';
 
   const html = `<!doctype html>
 <html lang="tr">
@@ -238,9 +309,13 @@ export function exportOtcFamilyCardPdfHtml(
     <h2 style="font-size:15px;">Onaylanan Destek / OTC Ürünler</h2>
     ${otcRows || '<p style="font-size:13px;">Ek reçetesiz ürün önerilmemiştir; sıvı ve beslenme desteğini sürdürünüz.</p>'}
   </section>
+  ${nutritionPdfSection}
+  ${wellChildSections}
+  ${returnCriteriaHtml}
   ${growthChartSvg ? `<section style="margin-bottom:14px;"><h2 style="font-size:15px;">Büyüme Eğrisi</h2>${growthChartSvg}</section>` : ''}
   <footer style="margin-top:20px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:11px;color:#475569;">
-    ${MANDATORY_OTC_FAMILY_CARD_NOTE} | ${MANDATORY_DOCUMENT_FOOTER}
+    <div>${MANDATORY_OTC_FAMILY_CARD_NOTE} | ${MANDATORY_DOCUMENT_FOOTER}</div>
+    <div style="margin-top:4px;font-weight:bold;color:#334155;">${APP_AUTHOR_COPYRIGHT}</div>
   </footer>
 </body>
 </html>`;

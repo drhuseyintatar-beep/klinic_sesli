@@ -20,6 +20,8 @@ export const PrescriptionPanel: React.FC<PrescriptionPanelProps> = ({
   const [subTab, setSubTab] = useState<'recete_a' | 'recete_b' | 'karsilastirma'>('recete_a');
   const [manualEditId, setManualEditId] = useState<string | null>(null);
   const [manualMgInput, setManualMgInput] = useState<string>('');
+  const [otcEditId, setOtcEditId] = useState<string | null>(null);
+  const [otcCustomDoseInput, setOtcCustomDoseInput] = useState<string>('');
 
   const handleRxStatus = (
     kalemId: string,
@@ -107,6 +109,37 @@ export const PrescriptionPanel: React.FC<PrescriptionPanelProps> = ({
     onUpdatePackage({ ...pkg, receteB: updatedB });
   };
 
+  const handleOtcRemove = (kalemId: string) => {
+    const updatedB: OtcDraftItem[] = pkg.receteB.filter(
+      (item) => item.kalemId !== kalemId
+    );
+    onUpdatePackage({ ...pkg, receteB: updatedB });
+  };
+
+  const handleOtcDoseSave = (kalemId: string) => {
+    if (!otcCustomDoseInput.trim()) return;
+    const cleanDose = otcCustomDoseInput.trim();
+    const updatedB: OtcDraftItem[] = pkg.receteB.map((item) =>
+      item.kalemId === kalemId
+        ? {
+            ...item,
+            elleDuzenlendiMi: true,
+            elleDuzenlenenDozSatiri: cleanDose,
+            hekimOnayDurumu: 'bekliyor',
+            dozSonucu: {
+              ...item.dozSonucu,
+              manualOverrideActive: true,
+              displayDoseLine: `Doz: ${cleanDose}`,
+              familyPlainDoseLine: cleanDose,
+            },
+          }
+        : item
+    );
+    onUpdatePackage({ ...pkg, receteB: updatedB });
+    setOtcEditId(null);
+    setOtcCustomDoseInput('');
+  };
+
   return (
     <div style={{ marginTop: 10 }}>
       {pkg.state.weightAge.kiloKaynagi === 'TAHMİNİ (WHO P50)' && (
@@ -175,9 +208,15 @@ export const PrescriptionPanel: React.FC<PrescriptionPanelProps> = ({
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                   <div>
-                    <strong>{item.drug.etkin_madde}</strong>{' '}
+                    <strong>{item.drug.etkin_madde}</strong>
+                    {item.drug.ticari_ornekler.length > 0 && (
+                      <span style={{ fontSize: 12, color: '#0369a1', fontWeight: 600 }}>
+                        {' '}
+                        ({item.drug.ticari_ornekler.slice(0, 3).join(', ')})
+                      </span>
+                    )}{' '}
                     <span style={{ fontSize: 12, color: '#64748b' }}>
-                      ({item.yol} — Kutu tahmini: {item.dozSonucu.estimatedBottlesOrBoxes ?? 1})
+                      [{item.yol} — Kutu tahmini: {item.dozSonucu.estimatedBottlesOrBoxes ?? 1}]
                     </span>
                     <span className="draft-tag" style={{ marginLeft: 8 }}>
                       {item.hekimOnayDurumu === 'onaylandi'
@@ -367,7 +406,13 @@ export const PrescriptionPanel: React.FC<PrescriptionPanelProps> = ({
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
                 <div>
-                  <strong>{otc.product.etkin_madde}</strong>{' '}
+                  <strong>{otc.product.etkin_madde}</strong>
+                  {otc.product.ticari_urun_ornekleri.length > 0 && (
+                    <span style={{ fontSize: 12, color: '#0369a1', fontWeight: 600 }}>
+                      {' '}
+                      ({otc.product.ticari_urun_ornekleri.slice(0, 3).join(', ')})
+                    </span>
+                  )}{' '}
                   <span style={{ fontSize: 12, color: '#475569' }}>({otc.ornekUrunNotu})</span>
                   <span className="draft-tag" style={{ marginLeft: 8 }}>
                     {otc.hekimOnayDurumu === 'onaylandi'
@@ -376,8 +421,41 @@ export const PrescriptionPanel: React.FC<PrescriptionPanelProps> = ({
                       ? 'Reddedildi'
                       : 'TASLAK – Hekim onayı bekliyor'}
                   </span>
+                  {otc.elleDuzenlendiMi && (
+                    <span
+                      style={{
+                        marginLeft: 8,
+                        fontSize: 11,
+                        padding: '2px 7px',
+                        borderRadius: 4,
+                        background: '#ede9fe',
+                        color: '#5b21b6',
+                        fontWeight: 700,
+                      }}
+                    >
+                      Elle düzenlendi
+                    </span>
+                  )}
+                  {otc.kaynakSorguRozeti && (
+                    <div
+                      style={{
+                        marginTop: 5,
+                        display: 'inline-block',
+                        fontSize: 11,
+                        fontWeight: 700,
+                        padding: '2px 8px',
+                        borderRadius: 999,
+                        background: '#ecfdf5',
+                        color: '#047857',
+                        border: '1px solid #6ee7b7',
+                      }}
+                      data-testid={`otc-source-badge-${otc.product.id}`}
+                    >
+                      {otc.kaynakSorguRozeti}
+                    </div>
+                  )}
                 </div>
-                <div style={{ display: 'flex', gap: 6 }}>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   <button
                     type="button"
                     className="btn btn-success"
@@ -387,10 +465,20 @@ export const PrescriptionPanel: React.FC<PrescriptionPanelProps> = ({
                   </button>
                   <button
                     type="button"
-                    className="btn btn-danger"
-                    onClick={() => handleOtcStatus(otc.kalemId, 'reddedildi')}
+                    className="btn"
+                    onClick={() => {
+                      setOtcEditId(otc.kalemId);
+                      setOtcCustomDoseInput(otc.dozSonucu.displayDoseLine.replace(/^Doz:\s*/, ''));
+                    }}
                   >
-                    Ret
+                    Doz Düzenle
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-danger"
+                    onClick={() => handleOtcRemove(otc.kalemId)}
+                  >
+                    Çıkar
                   </button>
                 </div>
               </div>
@@ -399,6 +487,28 @@ export const PrescriptionPanel: React.FC<PrescriptionPanelProps> = ({
                 {otc.dozSonucu.displayDoseLine}
               </div>
               <div className="dose-calc-gray">{otc.dozSonucu.formulaSummaryLine}</div>
+
+              {otcEditId === otc.kalemId && (
+                <div style={{ marginTop: 8, display: 'flex', gap: 6, alignItems: 'center' }}>
+                  <input
+                    type="text"
+                    value={otcCustomDoseInput}
+                    onChange={(e) => setOtcCustomDoseInput(e.target.value)}
+                    placeholder="Örn. 10 mg (5 mL) × 1/gün × 10 gün"
+                    style={{ flex: 1, padding: '4px 8px', borderRadius: 6, border: '1px solid #94a3b8' }}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => handleOtcDoseSave(otc.kalemId)}
+                  >
+                    Kaydet
+                  </button>
+                  <button type="button" className="btn" onClick={() => setOtcEditId(null)}>
+                    İptal
+                  </button>
+                </div>
+              )}
 
               <div
                 style={{
@@ -462,7 +572,11 @@ export const PrescriptionPanel: React.FC<PrescriptionPanelProps> = ({
                     {matchingA.length > 0 ? (
                       matchingA.map((a) => (
                         <div key={a.kalemId} style={{ fontSize: 13, marginBottom: 4 }}>
-                          • <strong>{a.drug.etkin_madde}:</strong> {a.dozSonucu.displayDoseLine}
+                          • <strong>{a.drug.etkin_madde}</strong>
+                          {a.drug.ticari_ornekler.length > 0
+                            ? ` (${a.drug.ticari_ornekler.slice(0, 3).join(', ')})`
+                            : ''}
+                          : {a.dozSonucu.displayDoseLine}
                         </div>
                       ))
                     ) : (
@@ -478,7 +592,11 @@ export const PrescriptionPanel: React.FC<PrescriptionPanelProps> = ({
                     {matchingB.length > 0 ? (
                       matchingB.map((b) => (
                         <div key={b.kalemId} style={{ fontSize: 13, marginBottom: 4 }}>
-                          • <strong>{b.product.etkin_madde}:</strong> {b.dozSonucu.displayDoseLine}
+                          • <strong>{b.product.etkin_madde}</strong>
+                          {b.product.ticari_urun_ornekleri.length > 0
+                            ? ` (${b.product.ticari_urun_ornekleri.slice(0, 3).join(', ')})`
+                            : ''}
+                          : {b.dozSonucu.displayDoseLine}
                         </div>
                       ))
                     ) : (

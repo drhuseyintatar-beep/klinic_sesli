@@ -18,6 +18,9 @@ export const MANDATORY_OTC_FAMILY_CARD_NOTE =
 export const ESTIMATED_WEIGHT_WARNING =
   'TAHMİNİ KİLO – doz öncesi gerçek kiloyu teyit edin. Doz tahmini kiloya göre hesaplandı.';
 
+export const APP_AUTHOR_COPYRIGHT =
+  'Bu uygulama Dr. Hüseyin Tatar tarafından hazırlanmıştır. Copyright 2026';
+
 export interface ApprovalGateCheck {
   allowed: boolean;
   reasons: string[];

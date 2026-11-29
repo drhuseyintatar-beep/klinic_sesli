@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { EU_VERTEX_AI_CONFIG } from '../../config/modelConfig';
+import { APP_AUTHOR_COPYRIGHT } from '../../shared/approvalGate';
 import { globalAuditLog } from '../../shared/auditLog';
 import {
   exportSingleDocument,
@@ -555,6 +556,20 @@ export const AdvancedDrawer: React.FC<AdvancedDrawerProps> = ({
             </div>
           </div>
         )}
+
+        <footer
+          style={{
+            marginTop: 22,
+            paddingTop: 12,
+            borderTop: '1px solid #e2e8f0',
+            fontSize: 12,
+            color: '#475569',
+            textAlign: 'center',
+            fontWeight: 600,
+          }}
+        >
+          © {APP_AUTHOR_COPYRIGHT}
+        </footer>
       </div>
     </div>
   );

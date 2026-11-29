@@ -1,26 +1,254 @@
 {
-  "kaynak": "T.C. Sağlık Bakanlığı Genişletilmiş Bağışıklama Programı (GBP) Ulusal Çocukluk Dönemi Aşı Takvimi — Resmi takvim güncellemeleri hekimce doğrulanmalıdır.",
-  "son_dogrulama": "2026-11-01",
-  "surum": "2026.11-TR-GBP-v1",
+  "kaynak": "T.C. Sağlık Bakanlığı Genişletilmiş Bağışıklama Programı (GBP) Güncel 6'lı Karma Aşı Takvimi & ÇEHAD Özel Aşılama Önerileri — Resmi takvim güncellemeleri hekimce doğrulanmalıdır.",
+  "kaynak_surum_yili": 2026,
+  "son_dogrulama": "2026-11-29",
+  "surum": "2026.11-TR-GBP-6LI-KARMA-v2",
+  "kronolojik_yas_kurali": "Prematüre bebeklerde dahi hem T.C. Sağlık Bakanlığı rutin GBP aşıları hem de ÇEHAD özel aşıları (Rotavirüs dahil) düzeltilmiş yaşa göre değil, kronolojik (takvim) yaşa göre planlanır.",
+  "istisnalar": [
+    {
+      "id": "hbsag_pozitif_anne_hepb_2",
+      "kosul": "Anne HBsAg pozitif",
+      "hedef_ay": 1,
+      "asi_adi": "Hepatit B",
+      "doz_etiketi": "2. doz – HBsAg pozitif anne bebeği istisnası",
+      "not": "HBsAg pozitif anne bebeğinde 1. ay sonunda Hepatit B 2. doz uygulanır (rutin takvimdeki 1. ay 'aşı yok' kuralının istisnası). Anne HBsAg durumu bilinmiyorsa sonuç teyit edilmelidir."
+    }
+  ],
+  "aylik_pencereler": [
+    {
+      "ay": 0,
+      "etiket": "0. Ay (Doğumda)",
+      "routineVaccines": ["Hepatit B (1. doz)"],
+      "not": "Doğumdan sonraki ilk 24–72 saat içinde uygulanır; HBsAg pozitif anne bebeğinde HBIG ile birlikte ilk 12 saatte uygulanır."
+    },
+    {
+      "ay": 1,
+      "etiket": "1. Ay",
+      "routineVaccines": [],
+      "not": "Güncel takvimde 1. ay tekli Hepatit B uygulanmaz; sonraki dozlar 6'lı karma ile yapılır."
+    },
+    {
+      "ay": 2,
+      "etiket": "2. Ay Sonu",
+      "routineVaccines": [
+        "BCG (1. doz)",
+        "DaBT-İPA-Hib-HepB (6'lı Karma - 1. doz)",
+        "KPA (1. doz)"
+      ],
+      "not": "2. ay sonunda verem, 6'lı karma ve konjuge pnömokok 1. dozları uygulanır."
+    },
+    {
+      "ay": 4,
+      "etiket": "4. Ay Sonu",
+      "routineVaccines": [
+        "DaBT-İPA-Hib-HepB (6'lı Karma - 2. doz)",
+        "KPA (2. doz)"
+      ],
+      "not": "6'lı karma ve konjuge pnömokok 2. primer dozları uygulanır."
+    },
+    {
+      "ay": 6,
+      "etiket": "6. Ay Sonu",
+      "routineVaccines": [
+        "DaBT-İPA-Hib-HepB (6'lı Karma - 3. doz)",
+        "OPA (1. doz)"
+      ],
+      "not": "6'lı karma 3. primer dozu ile birlikte 1. doz oral çocuk felci (OPA) uygulanır."
+    },
+    {
+      "ay": 12,
+      "etiket": "12. Ay Sonu",
+      "routineVaccines": [
+        "KPA (Pekiştirme)",
+        "KKK (1. doz)",
+        "Suçiçeği (1. doz)"
+      ],
+      "not": "1 yaş izleminde KPA rapel, KKK 1. doz ve Suçiçeği 1. doz uygulanır."
+    },
+    {
+      "ay": 18,
+      "etiket": "18. Ay Sonu",
+      "routineVaccines": [
+        "DaBT-İPA-Hib-HepB (6'lı Karma - Pekiştirme)",
+        "OPA (2. doz)",
+        "Hepatit A (1. doz)"
+      ],
+      "not": "18. ay sonunda 6'lı karma pekiştirme, OPA 2. doz ve Hepatit A 1. doz uygulanır."
+    },
+    {
+      "ay": 24,
+      "etiket": "24. Ay Sonu",
+      "routineVaccines": [
+        "Hepatit A (2. doz)"
+      ],
+      "not": "1. Hepatit A dozundan en az 6 ay sonra 2. doz tamamlanır."
+    },
+    {
+      "ay": 48,
+      "etiket": "48. Ay (4 Yaş)",
+      "routineVaccines": [
+        "KKK (2. doz)",
+        "DaBT-İPA (4'lü Karma Pekiştirme)"
+      ],
+      "not": "48. ayda KKK 2. doz ve DaBT-İPA pekiştirme uygulanır."
+    },
+    {
+      "ay": 156,
+      "etiket": "156. Ay (13 Yaş)",
+      "routineVaccines": [
+        "Td (Pekiştirme)"
+      ],
+      "not": "13 yaş izleminde erişkin tip difteri-tetanoz (Td) pekiştirme dozu uygulanır."
+    }
+  ],
   "asilar": [
-    { "id": "hepb_1", "asi_adi": "Hepatit B", "doz_sirasi": "1. Doz", "hedef_ay": 0, "gecikme_esik_ay": 1, "telafi_notu": "Hekim kararı: En kısa sürede 1. doz yapılır, 2. doz en az 4 hafta sonra planlanır." },
-    { "id": "hepb_2", "asi_adi": "Hepatit B", "doz_sirasi": "2. Doz", "hedef_ay": 1, "gecikme_esik_ay": 2, "telafi_notu": "Hekim kararı: 1. dozdan en az 4 hafta sonra uygulanır." },
-    { "id": "bcg_1", "asi_adi": "BCG (Verem)", "doz_sirasi": "Tek Doz", "hedef_ay": 2, "gecikme_esik_ay": 3, "telafi_notu": "Hekim kararı: 3. aydan itibaren geciken vakalarda PPD (tüberkülin deri testi) kontrolüyle uygulanır." },
-    { "id": "dabt_ipa_hib_1", "asi_adi": "DaBT-İPA-Hib (Beşli Karma)", "doz_sirasi": "1. Doz", "hedef_ay": 2, "gecikme_esik_ay": 3, "telafi_notu": "Hekim kararı: Geciken doz en az 4 hafta aralıklarla telafi şemasına alınır." },
-    { "id": "kpa_1", "asi_adi": "KPA (Konjuge Pnömokok)", "doz_sirasi": "1. Doz", "hedef_ay": 2, "gecikme_esik_ay": 3, "telafi_notu": "Hekim kararı: Başlangıç yaşına göre KPA telafi doz sayısı belirlenir." },
-    { "id": "dabt_ipa_hib_2", "asi_adi": "DaBT-İPA-Hib (Beşli Karma)", "doz_sirasi": "2. Doz", "hedef_ay": 4, "gecikme_esik_ay": 5, "telafi_notu": "Hekim kararı: Bir önceki dozdan en az 4 hafta sonra uygulanır." },
-    { "id": "kpa_2", "asi_adi": "KPA (Konjuge Pnömokok)", "doz_sirasi": "2. Doz", "hedef_ay": 4, "gecikme_esik_ay": 5, "telafi_notu": "Hekim kararı: 1. dozdan en az 4–8 hafta sonra uygulanır." },
-    { "id": "hepb_3", "asi_adi": "Hepatit B", "doz_sirasi": "3. Doz", "hedef_ay": 6, "gecikme_esik_ay": 7, "telafi_notu": "Hekim kararı: 1. dozdan en az 16 hafta ve 2. dozdan en az 8 hafta sonra uygulanır (24. haftadan önce yapılmaz)." },
-    { "id": "dabt_ipa_hib_3", "asi_adi": "DaBT-İPA-Hib (Beşli Karma)", "doz_sirasi": "3. Doz", "hedef_ay": 6, "gecikme_esik_ay": 7, "telafi_notu": "Hekim kararı: 2. dozdan en az 4 hafta sonra uygulanır." },
-    { "id": "opa_1", "asi_adi": "OPA (Oral Polio)", "doz_sirasi": "1. Doz", "hedef_ay": 6, "gecikme_esik_ay": 7, "telafi_notu": "Hekim kararı: En az 2 İPA dozu tamamlandıktan sonra uygulanır; akut ağır ishalde ek doz/erteleme değerlendirilir." },
-    { "id": "kpa_rapel", "asi_adi": "KPA (Konjuge Pnömokok)", "doz_sirasi": "Pekiştirme Dozu", "hedef_ay": 12, "gecikme_esik_ay": 13, "telafi_notu": "Hekim kararı: Son primer dozdan en az 8 hafta sonra uygulanır." },
-    { "id": "kkk_1", "asi_adi": "KKK (Kızamık-Kızamıkçık-Kabakulak)", "doz_sirasi": "1. Doz", "hedef_ay": 12, "gecikme_esik_ay": 13, "telafi_notu": "Hekim kararı: İlk fırsatta uygulanır (salgın riskinde 9. ayda ek doz değerlendirilebilir)." },
-    { "id": "sucicegi_1", "asi_adi": "Suçiçeği", "doz_sirasi": "1. Doz", "hedef_ay": 12, "gecikme_esik_ay": 13, "telafi_notu": "Hekim kararı: İlk fırsatta uygulanır." },
-    { "id": "dabt_ipa_hib_rapel", "asi_adi": "DaBT-İPA-Hib (Beşli Karma)", "doz_sirasi": "Pekiştirme Dozu", "hedef_ay": 18, "gecikme_esik_ay": 19, "telafi_notu": "Hekim kararı: 3. dozdan en az 6 ay sonra uygulanır." },
-    { "id": "opa_2", "asi_adi": "OPA (Oral Polio)", "doz_sirasi": "2. Doz", "hedef_ay": 18, "gecikme_esik_ay": 19, "telafi_notu": "Hekim kararı: 1. OPA dozundan en az 4 hafta sonra uygulanır." },
-    { "id": "hepa_1", "asi_adi": "Hepatit A", "doz_sirasi": "1. Doz", "hedef_ay": 18, "gecikme_esik_ay": 19, "telafi_notu": "Hekim kararı: İlk fırsatta uygulanır." },
-    { "id": "hepa_2", "asi_adi": "Hepatit A", "doz_sirasi": "2. Doz", "hedef_ay": 24, "gecikme_esik_ay": 25, "telafi_notu": "Hekim kararı: 1. dozdan en az 6 ay sonra uygulanır." },
-    { "id": "kkk_2", "asi_adi": "KKK (Kızamık-Kızamıkçık-Kabakulak)", "doz_sirasi": "2. Doz", "hedef_ay": 48, "gecikme_esik_ay": 50, "telafi_notu": "Hekim kararı: 48. ayda pekiştirme dozu uygulanır." },
-    { "id": "dabt_ipa_48", "asi_adi": "DaBT-İPA (Dörtlü Karma)", "doz_sirasi": "Pekiştirme Dozu", "hedef_ay": 48, "gecikme_esik_ay": 50, "telafi_notu": "Hekim kararı: 48. ayda pekiştirme dozu uygulanır." }
+    { "id": "hepb_1", "asi_adi": "Hepatit B", "doz_sirasi": "1. doz", "hedef_ay": 0, "gecikme_esik_ay": 1, "telafi_notu": "Hekim kararı: Doğumda yapılmadıysa ilk fırsatta tekli HepB uygulanır; izleyen dozlar 6'lı karma takvimiyle tamamlanır." },
+    { "id": "bcg_1", "asi_adi": "BCG", "doz_sirasi": "1. doz", "hedef_ay": 2, "gecikme_esik_ay": 3, "telafi_notu": "Hekim kararı: 3. aydan itibaren geciken vakalarda PPD (tüberkülin deri testi) kontrolüyle uygulanır." },
+    { "id": "altili_karma_1", "asi_adi": "DaBT-İPA-Hib-HepB (6'lı Karma)", "doz_sirasi": "1. doz", "hedef_ay": 2, "gecikme_esik_ay": 3, "telafi_notu": "Hekim kararı: Geciken doz en az 4 hafta aralıklarla telafi şemasına alınır." },
+    { "id": "kpa_1", "asi_adi": "KPA", "doz_sirasi": "1. doz", "hedef_ay": 2, "gecikme_esik_ay": 3, "telafi_notu": "Hekim kararı: Başlangıç yaşına göre KPA telafi doz sayısı belirlenir." },
+    { "id": "altili_karma_2", "asi_adi": "DaBT-İPA-Hib-HepB (6'lı Karma)", "doz_sirasi": "2. doz", "hedef_ay": 4, "gecikme_esik_ay": 5, "telafi_notu": "Hekim kararı: 1. dozdan en az 4 hafta sonra uygulanır." },
+    { "id": "kpa_2", "asi_adi": "KPA", "doz_sirasi": "2. doz", "hedef_ay": 4, "gecikme_esik_ay": 5, "telafi_notu": "Hekim kararı: 1. dozdan en az 4–8 hafta sonra uygulanır." },
+    { "id": "altili_karma_3", "asi_adi": "DaBT-İPA-Hib-HepB (6'lı Karma)", "doz_sirasi": "3. doz", "hedef_ay": 6, "gecikme_esik_ay": 7, "telafi_notu": "Hekim kararı: 2. dozdan en az 4 hafta sonra ve bebek ≥24 haftalıkken uygulanır." },
+    { "id": "opa_1", "asi_adi": "OPA", "doz_sirasi": "1. doz", "hedef_ay": 6, "gecikme_esik_ay": 7, "telafi_notu": "Hekim kararı: En az 2 İPA dozu tamamlandıktan sonra uygulanır; akut ağır ishalde ek doz/erteleme değerlendirilir." },
+    { "id": "kpa_pekistirme", "asi_adi": "KPA", "doz_sirasi": "Pekiştirme", "hedef_ay": 12, "gecikme_esik_ay": 13, "telafi_notu": "Hekim kararı: Son primer dozdan en az 8 hafta sonra uygulanır." },
+    { "id": "kkk_1", "asi_adi": "KKK", "doz_sirasi": "1. doz", "hedef_ay": 12, "gecikme_esik_ay": 13, "telafi_notu": "Hekim kararı: İlk fırsatta uygulanır (salgın riskinde 9. ayda ek doz değerlendirilebilir)." },
+    { "id": "sucicegi_1", "asi_adi": "Suçiçeği", "doz_sirasi": "1. doz", "hedef_ay": 12, "gecikme_esik_ay": 13, "telafi_notu": "Hekim kararı: İlk fırsatta uygulanır." },
+    { "id": "altili_karma_pekistirme", "asi_adi": "DaBT-İPA-Hib-HepB (6'lı Karma)", "doz_sirasi": "Pekiştirme", "hedef_ay": 18, "gecikme_esik_ay": 19, "telafi_notu": "Hekim kararı: 3. primer dozdan en az 6 ay sonra uygulanır." },
+    { "id": "opa_2", "asi_adi": "OPA", "doz_sirasi": "2. doz", "hedef_ay": 18, "gecikme_esik_ay": 19, "telafi_notu": "Hekim kararı: 1. OPA dozundan en az 4 hafta sonra uygulanır." },
+    { "id": "hepa_1", "asi_adi": "Hepatit A", "doz_sirasi": "1. doz", "hedef_ay": 18, "gecikme_esik_ay": 19, "telafi_notu": "Hekim kararı: İlk fırsatta uygulanır." },
+    { "id": "hepa_2", "asi_adi": "Hepatit A", "doz_sirasi": "2. doz", "hedef_ay": 24, "gecikme_esik_ay": 25, "telafi_notu": "Hekim kararı: 1. dozdan en az 6 ay sonra uygulanır." },
+    { "id": "kkk_2", "asi_adi": "KKK", "doz_sirasi": "2. doz", "hedef_ay": 48, "gecikme_esik_ay": 50, "telafi_notu": "Hekim kararı: 48. ayda pekiştirme dozu uygulanır." },
+    { "id": "dabt_ipa_48", "asi_adi": "DaBT-İPA (4'lü Karma)", "doz_sirasi": "Pekiştirme", "hedef_ay": 48, "gecikme_esik_ay": 50, "telafi_notu": "Hekim kararı: 48. ayda pekiştirme dozu uygulanır." },
+    { "id": "td_156", "asi_adi": "Td", "doz_sirasi": "Pekiştirme", "hedef_ay": 156, "gecikme_esik_ay": 162, "telafi_notu": "Hekim kararı: 13 yaş izleminde Td pekiştirme dozu uygulanır." }
+  ],
+  "specialVaccinesCEHAD": [
+    {
+      "id": "cehad_rotavirus_1",
+      "asi_adi": "Rotavirüs",
+      "doz_etiketi": "1. doz - oral",
+      "pencere_etiketi": "2. Ay",
+      "hedef_ay_min": 2,
+      "hedef_ay_maks": 3,
+      "ilk_doz_ust_sinir_gun": 104,
+      "son_doz_ust_sinir_gun": 224,
+      "sema_notu": "Oral uygulanır (monovalan 2 doz: 2. ve 4. ay; pentavalan 3 doz: 2., 4., 6. ay). Kritik yaş kilidi: 1. doz en geç 14 hafta 6 gün (104. gün) içinde başlanmalıdır; aşılırsa invajinasyon riski nedeniyle başlanmaz.",
+      "koruyuculuk_aciklamasi": "Rotavirüs Aşısı: Bebeklik döneminde ağır sulu ishal, kusma ve hastaneye yatış gerektiren sıvı kaybına karşı yüksek koruyuculuk sağlar (1. doz en geç 14 hafta 6 günlükken / 15. haftadan önce başlanmalıdır)."
+    },
+    {
+      "id": "cehad_menb_1",
+      "asi_adi": "Meningokok B (MenB)",
+      "doz_etiketi": "1. doz",
+      "pencere_etiketi": "2. Ay",
+      "hedef_ay_min": 2,
+      "hedef_ay_maks": 3,
+      "sema_notu": "2+1 şemada 2. ve 4. ay primer dozlar, 12–15. ay pekiştirme dozu olarak uygulanır.",
+      "koruyuculuk_aciklamasi": "Meningokok B (MenB) Aşısı: Süt çocuklarında hızlı seyirli bakteriyel menenjit ve meningokoksemiye (kan zehirlenmesi) yol açan serogrup B'ye karşı koruma sağlar."
+    },
+    {
+      "id": "cehad_menacwy_1",
+      "asi_adi": "Meningokok ACWY (MenACWY)",
+      "doz_etiketi": "1. doz",
+      "pencere_etiketi": "2. Ay",
+      "hedef_ay_min": 2,
+      "hedef_ay_maks": 3,
+      "sema_notu": "Kullanılan konjuge preparata göre 2. ve 4. ay primer, 12. ay pekiştirme (veya ≥12 ay tek/iki doz şeması) uygulanır.",
+      "koruyuculuk_aciklamasi": "Meningokok ACWY (MenACWY) Aşısı: İnvazif menenjit ve meningokoksemiye neden olan A, C, W ve Y serogruplarına karşı geniş spektrumlu koruma sağlar."
+    },
+    {
+      "id": "cehad_rotavirus_2",
+      "asi_adi": "Rotavirüs",
+      "doz_etiketi": "2. doz - oral",
+      "pencere_etiketi": "4. Ay",
+      "hedef_ay_min": 4,
+      "hedef_ay_maks": 5,
+      "ilk_doz_ust_sinir_gun": 104,
+      "son_doz_ust_sinir_gun": 224,
+      "gereken_onceki_doz_id": "cehad_rotavirus_1",
+      "sema_notu": "1. dozu 14 hf 6 gün öncesinde yapılmış bebeklerde en az 4 hafta arayla 2. doz uygulanır. Daha önce hiç Rotavirüs başlanmadıysa 14 hf 6 gün üst sınırı aşıldığı için 1. doz başlanmaz.",
+      "koruyuculuk_aciklamasi": "Rotavirüs Aşısı: Ağır bebeklik çağı gastroenteriti ve dehidratasyona karşı korur (1. doz başlangıç üst sınırı: 14 hafta 6 gün / <15. hafta)."
+    },
+    {
+      "id": "cehad_menb_2",
+      "asi_adi": "Meningokok B (MenB)",
+      "doz_etiketi": "2. doz",
+      "pencere_etiketi": "4. Ay",
+      "hedef_ay_min": 4,
+      "hedef_ay_maks": 5,
+      "sema_notu": "2+1 şemada 1. dozdan en az 2 ay sonra 2. primer doz uygulanır.",
+      "koruyuculuk_aciklamasi": "Meningokok B (MenB) Aşısı: İnvazif serogrup B meningokok enfeksiyonlarına karşı primer bağışıklamayı güçlendirir."
+    },
+    {
+      "id": "cehad_menacwy_2",
+      "asi_adi": "Meningokok ACWY (MenACWY)",
+      "doz_etiketi": "2. doz",
+      "pencere_etiketi": "4. Ay",
+      "hedef_ay_min": 4,
+      "hedef_ay_maks": 5,
+      "sema_notu": "Erken süt çocukluğu şemasında 2. primer doz uygulanır.",
+      "koruyuculuk_aciklamasi": "Meningokok ACWY (MenACWY) Aşısı: A, C, W ve Y serogruplarına bağlı ağır menenjit riskini azaltır."
+    },
+    {
+      "id": "cehad_rotavirus_3",
+      "asi_adi": "Rotavirüs",
+      "doz_etiketi": "3. doz - pentavalan şema seçildiyse",
+      "pencere_etiketi": "6. Ay",
+      "hedef_ay_min": 6,
+      "hedef_ay_maks": 7,
+      "ilk_doz_ust_sinir_gun": 104,
+      "son_doz_ust_sinir_gun": 224,
+      "gereken_onceki_doz_id": "cehad_rotavirus_1",
+      "sema_notu": "Pentavalan şema seçildiyse 3. doz uygulanır; tüm dozlar en geç 32 hafta 0 gün (8 ay 0 gün) içinde tamamlanmalıdır.",
+      "koruyuculuk_aciklamasi": "Rotavirüs Aşısı: Pentavalan şemada 3. dozla koruyuculuk tamamlanır (1. doz üst sınırı 15. hafta öncesi, son doz üst sınırı 32 hafta 0 gündür)."
+    },
+    {
+      "id": "cehad_influenza",
+      "asi_adi": "Mevsimsel İnfluenza (Grip Aşısı)",
+      "doz_etiketi": "≥6 ay (ilk yıl 4 hafta arayla 2 doz)",
+      "pencere_etiketi": "≥6 Ay (Sonbahar/Kış Sezonu)",
+      "hedef_ay_min": 6,
+      "hedef_ay_maks": 216,
+      "sema_notu": "6. aydan itibaren her yıl mevsimsel olarak önerilir; ilk kez aşılanan <9 yaş çocuklarda en az 4 hafta arayla 2 doz uygulanır.",
+      "koruyuculuk_aciklamasi": "Mevsimsel İnfluenza Aşısı: 6 aydan büyük bebek ve çocuklarda ağır grip, akut otitis media ve alt solunum yolu komplikasyonlarına karşı korur."
+    },
+    {
+      "id": "cehad_menacwy_rapel",
+      "asi_adi": "Meningokok ACWY (MenACWY)",
+      "doz_etiketi": "Pekiştirme",
+      "pencere_etiketi": "12. Ay",
+      "hedef_ay_min": 12,
+      "hedef_ay_maks": 15,
+      "sema_notu": "Erken başlayanlarda 12. ayda pekiştirme; daha önce hiç yapılmadıysa preparata göre ≥12 ayda tek veya iki doz başlanır.",
+      "koruyuculuk_aciklamasi": "Meningokok ACWY (MenACWY) Aşısı: Uzun süreli mukozal ve sistemik meningokok koruyuculuğunu sağlar."
+    },
+    {
+      "id": "cehad_menb_rapel",
+      "asi_adi": "Meningokok B (MenB)",
+      "doz_etiketi": "Pekiştirme (12–15. ay)",
+      "pencere_etiketi": "12–15. Ay",
+      "hedef_ay_min": 12,
+      "hedef_ay_maks": 15,
+      "sema_notu": "Primer şemayı tamamlayan bebeklerde 12–15. aylar arasında pekiştirme dozu uygulanır.",
+      "koruyuculuk_aciklamasi": "Meningokok B (MenB) Aşısı: Erken çocukluk dönemi boyunca serogrup B menenjitine karşı kalıcı bağışıklık sağlar."
+    },
+    {
+      "id": "cehad_sucicegi_2",
+      "asi_adi": "Suçiçeği",
+      "doz_etiketi": "2. doz özel pekiştirme önerisi",
+      "pencere_etiketi": "24–48. Ay",
+      "hedef_ay_min": 24,
+      "hedef_ay_maks": 48,
+      "sema_notu": "12. ayda 1. dozu yapılan çocuklarda kırılma (breakthrough) suçiçeğini önlemek için ÇEHAD tarafından 24–48. ayda (veya 4–6 yaşta) 2. doz önerilir.",
+      "koruyuculuk_aciklamasi": "Suçiçeği 2. Doz Aşısı: Tek doz sonrası görülebilen hafif/orta suçiçeği ataklarını önleyerek %98'in üzerinde tam koruyuculuk sağlar."
+    },
+    {
+      "id": "cehad_hpv",
+      "asi_adi": "HPV Aşısı (9 Valanlı İnsan Papilloma Virüsü)",
+      "doz_etiketi": "0 ve 6. aylarda 2 doz (≥15 yaşta 3 doz)",
+      "pencere_etiketi": "9–14 Yaş (108–168. Ay)",
+      "hedef_ay_min": 108,
+      "hedef_ay_maks": 216,
+      "sema_notu": "9–14 yaş kız ve erkek çocuklarda 0 ve 6. aylarda toplam 2 doz; ≥15 yaşta (0, 2, 6. ay) 3 doz uygulanır.",
+      "koruyuculuk_aciklamasi": "HPV Aşısı: Kız ve erkek çocuklarda ileriki yaşamda gelişebilecek HPV ilişkili kanserlere ve genital siğillere karşı yüksek koruma sağlar."
+    }
   ]
 }

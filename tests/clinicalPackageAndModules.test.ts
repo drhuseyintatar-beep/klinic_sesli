@@ -64,26 +64,41 @@ describe('Örnek Vaka (5 aylık, 6,4 kg, mukuslu ishal, seftriakson, gaitada lö
       'OTC ile bekleme önerilmez – hekim değerlendirmesi gerekir'
     );
 
-    // 5) Muayene şablonunda hidrasyon, dışkı (dolu) ve otit nedeniyle kulak muayenesi bulunmalı; geçmeyen alanlar "Belirtilmedi" kalmalı
+    // 5) Muayene şablonu ve Fizik Muayene kartı yaş/şikayet ile uyumlu doğal klinik metin üretmeli ("Belirtilmedi" yığını yerine hazır taslak)
     expect(pkg.examTemplate.hidrasyon.length).toBeGreaterThanOrEqual(6);
     expect(pkg.examTemplate.dehidratasyonSkoru.deger).toBe('Hekim girer');
     expect(
       pkg.examTemplate.diski.some((f) => f.value.includes('bol lökosit'))
     ).toBe(true);
     expect(pkg.examTemplate.kulakMuayenesi).toBeDefined();
-    expect(
-      pkg.examTemplate.genelDurum.every((f) => f.value.includes('Belirtilmedi'))
-    ).toBe(true);
 
-    // 6) 9 belgenin tamamı üretilmiş ve aralarında tutarsızlık olmamalı
-    expect(Object.keys(pkg.documents)).toHaveLength(9);
+    const anamnezText = pkg.documents.anamnez.content;
+    expect(anamnezText).toContain('Hasta Bilgisi: Yaş: 5 aylık, Cinsiyet: Erkek, Tartı: 6,4 kg');
+    expect(anamnezText).not.toContain('(SESTEN)');
+    expect(anamnezText).not.toContain('[D]');
+    expect(anamnezText).not.toContain('[Ç]');
+
+    const fmText = pkg.documents.fizik_muayene.content;
+    expect(fmText).toContain('Genel durumu orta-iyi');
+    expect(fmText).toContain('Hidrasyon (fontanel hafif çökük, mukoza kuru, turgor hafif azalmış, KDZ: >2 sn)');
+    expect(fmText).toContain('Karın: rahat, yumuşak, defans/rebound yok, HSM yok, barsak sesleri artmış.');
+    expect(fmText).toContain('Kulak:');
+    expect(fmText).toContain('Perianal cilt: normal.');
+    expect(fmText).toContain('Diğer fizik muayenede özellik saptanmadı.');
+    expect(fmText).not.toContain('Belirtilmedi – hekim doldurur');
+
+    // 6) 6 belgenin tamamı üretilmiş ve aralarında tutarsızlık olmamalı
+    expect(Object.keys(pkg.documents)).toHaveLength(6);
     expect(pkg.consistencyWarnings).toEqual([]);
 
     // 7) Düz metin ve Markdown kopyalama çıktıları eksiksiz üretilmeli
     const plainAll = formatAllDocumentsPlainText(pkg);
     const mdAll = formatAllDocumentsMarkdown(pkg);
     expect(plainAll).toContain('1. ANAMNEZ');
-    expect(plainAll).toContain('9. RAPOR / SEVK YAZISI');
+    expect(plainAll).toContain('6. AİLE KARTI');
+    expect(plainAll).not.toContain('SOAP EPİKRİZ');
+    expect(plainAll).not.toContain('KONTROL & SEVK');
+    expect(plainAll).not.toContain('RAPOR / SEVK YAZISI');
     expect(plainAll).toContain(
       'Yapay zekâ destekli taslak; hekim tarafından gözden geçirilmiştir.'
     );
@@ -158,7 +173,7 @@ describe('Örnek Vaka (5 aylık, 6,4 kg, mukuslu ishal, seftriakson, gaitada lö
     );
 
     // Tekil onay kaydı da sürüm geçmişinde saklanmalı
-    expect(approvedPkg.documents.soap_epikriz.status).toBe('onaylandi');
+    expect(approvedPkg.documents.aile_karti.status).toBe('onaylandi');
     expect(audit.verifyIntegrity()).toBe(true);
   });
 });

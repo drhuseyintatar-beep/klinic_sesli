@@ -11,14 +11,14 @@ import { formatTrNumber } from '../utils/doseEngine';
 export const DEPENDENCY_MAP: Readonly<
   Record<'kilo' | 'yas' | 'tani' | 'ilac', ClinicalDocumentId[]>
 > = Object.freeze({
-  kilo: ['recete', 'aile_karti', 'soap_epikriz'],
-  yas: ['on_tani', 'fizik_muayene', 'recete', 'aile_karti', 'kontrol_sevk'],
-  tani: ['on_tani', 'fizik_muayene', 'tetkik_istem', 'recete', 'soap_epikriz', 'kontrol_sevk'],
-  ilac: ['recete', 'soap_epikriz', 'aile_karti'],
+  kilo: ['recete', 'aile_karti'],
+  yas: ['on_tani', 'fizik_muayene', 'recete', 'aile_karti'],
+  tani: ['on_tani', 'fizik_muayene', 'tetkik_istem', 'recete'],
+  ilac: ['recete', 'aile_karti'],
 });
 
 /**
- * 9 belge arasında tanı, ilaç, kilo, yaş ve tarih tutarlılığını kontrol eder.
+ * 6 belge arasında tanı, ilaç, kilo ve yaş tutarlılığını kontrol eder.
  * Tutarsızlık varsa üst şeritte gösterilecek Türkçe uyarıları döndürür.
  */
 export function checkCrossDocumentConsistency(params: {
@@ -36,12 +36,16 @@ export function checkCrossDocumentConsistency(params: {
     const expectedTr = formatTrNumber(state.weightAge.kiloKg);
     const expectedDot = state.weightAge.kiloKg.toString();
 
-    const docsCheckingWeight: ClinicalDocumentId[] = ['anamnez', 'recete', 'soap_epikriz'];
+    const docsCheckingWeight: ClinicalDocumentId[] = ['anamnez', 'recete'];
     for (const docId of docsCheckingWeight) {
-      // [GEÇMİŞ] satırlarındaki eski muayene kilolarını dışla; yalnızca güncel satırları denetle
+      // Önceki muayene özeti satırlarındaki eski tartıları dışla; yalnızca güncel muayene satırlarını denetle
       const currentLines = documents[docId].content
         .split('\n')
-        .filter((line) => !line.includes('[GEÇMİŞ]'))
+        .filter(
+          (line) =>
+            !line.includes('[GEÇMİŞ]') &&
+            !line.trim().startsWith('Önceki Muayene Özeti:')
+        )
         .join('\n');
 
       const kgMatches = Array.from(
@@ -74,31 +78,20 @@ export function checkCrossDocumentConsistency(params: {
     }
   }
 
-  // 2) Ön tanı tutarlılığı (en olası kabul/aktif ön tanı SOAP ve Ön Tanı belgesinde yer almalı)
+  // 2) Ön tanı tutarlılığı (en olası kabul/aktif ön tanı Ön Tanı belgesinde yer almalı)
   const activeDiagnoses = onTanilar.filter((t) => t.durum !== 'ret');
   if (activeDiagnoses.length > 0) {
     const primaryDiag = activeDiagnoses[0].duzenlenmisAd ?? activeDiagnoses[0].ad;
     const primaryKeyword = primaryDiag.split(/[\s/()-]+/)[0].toLocaleLowerCase('tr-TR');
     if (
       primaryKeyword.length >= 4 &&
-      !documents.soap_epikriz.content.toLocaleLowerCase('tr-TR').includes(primaryKeyword) &&
-      Object.keys(documents.soap_epikriz.lockedSections).length === 0
+      !documents.on_tani.content.toLocaleLowerCase('tr-TR').includes(primaryKeyword) &&
+      Object.keys(documents.on_tani.lockedSections).length === 0
     ) {
       warnings.push(
-        `Tanı tutarlılık uyarısı: Birincil ön tanı ("${primaryDiag}") SOAP Epikriz belgesinde yer almıyor.`
+        `Tanı tutarlılık uyarısı: Birincil ön tanı ("${primaryDiag}") Ön Tanı belgesinde yer almıyor.`
       );
     }
-  }
-
-  // 3) Tarih tutarlılığı
-  if (
-    documents.rapor_sevk.content.includes('Tarih:') &&
-    !documents.rapor_sevk.content.includes(state.tarihIso) &&
-    Object.keys(documents.rapor_sevk.lockedSections).length === 0
-  ) {
-    warnings.push(
-      `Tarih tutarlılık uyarısı: Rapor/Sevk belgesindeki tarih aktif muayene tarihi (${state.tarihIso}) ile uyuşmuyor.`
-    );
   }
 
   return Array.from(new Set(warnings));

@@ -170,16 +170,15 @@ describe('5 Yeni Klinik Özellik ve Poliklinik Hız / Dayanıklılık Optimizasy
       ageMonths: 5,
       completedVaccineIdsOrNames: [
         'hepb_1',
-        'hepb_2',
         'bcg_1',
-        'dabt_ipa_hib_1',
+        'altili_karma_1',
         'kpa_1',
       ], // 4. ay DaBT-İPA-Hib 2 ve KPA 2 yapılmamış!
       referenceDateIso: '2026-11-28',
     });
 
     const delayedIds = evalRes.gecikenAsilar.map((a) => a.id);
-    expect(delayedIds).toContain('dabt_ipa_hib_2');
+    expect(delayedIds).toContain('altili_karma_2');
     expect(delayedIds).toContain('kpa_2');
     expect(
       evalRes.gecikenAsilar.every((a) =>
@@ -188,8 +187,7 @@ describe('5 Yeni Klinik Özellik ve Poliklinik Hız / Dayanıklılık Optimizasy
     ).toBe(true);
 
     const upcomingIds = evalRes.yaklasanAsilar.map((a) => a.id);
-    expect(upcomingIds).toContain('hepb_3');
-    expect(upcomingIds).toContain('dabt_ipa_hib_3');
+        expect(upcomingIds).toContain('altili_karma_3');
     expect(upcomingIds).toContain('opa_1');
   });
 
@@ -219,6 +217,20 @@ describe('5 Yeni Klinik Özellik ve Poliklinik Hız / Dayanıklılık Optimizasy
     ).toBe(true);
     expect(growth.svgChart).toContain('<svg');
     expect(growth.svgChart).toContain('WHO Yaşa Göre Ağırlık Eğrisi');
+  });
+
+  it('Antropometri Persentil Entegrasyonu: diktede boy, kilo ve baş çevresi verildiğinde Fizik Muayene kartına yaş ve cinsiyete göre WHO persentilleri otomatik eklenir', async () => {
+    const pkg = await generateClinicalPackageParallel({
+      transcript:
+        '6 aylık erkek bebek, sağlam bebek kontrolü, tartısı 8 kg, boyu 68 cm, baş çevresi 43,5 cm.',
+    });
+
+    const fm = pkg.documents.fizik_muayene.content;
+    expect(fm).toContain('Antropometri ve WHO Persentil');
+    expect(fm).toContain('Tartı: 8 kg (P');
+    expect(fm).toContain('Boy: 68 cm (P');
+    expect(fm).toContain('Baş çevresi: 43,5 cm (P');
+    expect(fm).toContain('Boya göre tartı:');
   });
 
   it('Hız ve Dayanıklılık: Yeni paralel akış eski sıralı akıştan daha hızlıdır (ilk çıktı ≤5 sn, tam paket ≤20 sn) ve bağlantı kesintisinde veri kaybı olmaz', async () => {
@@ -268,7 +280,7 @@ describe('5 Yeni Klinik Özellik ve Poliklinik Hız / Dayanıklılık Optimizasy
       generateClinicalPackageParallel({ transcript: item.transcript })
     );
     expect(recovered).toHaveLength(1);
-    expect(Object.keys(recovered[0].documents)).toHaveLength(9);
+    expect(Object.keys(recovered[0].documents)).toHaveLength(6);
     expect(await queue.listPendingItems()).toHaveLength(0);
   });
 });

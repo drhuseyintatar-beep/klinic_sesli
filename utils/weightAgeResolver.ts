@@ -167,6 +167,38 @@ export function parseGenderFromTranscript(transcript: string): Gender {
   return 'belirtilmedi';
 }
 
+/**
+ * Ses dökümünden boy (cm) bilgisini deterministik olarak çözümler (ör. "boy 68 cm", "boyu 72,5 santim", "68 cm boy").
+ */
+export function parseLengthCmFromTranscript(transcript: string): number | null {
+  if (!transcript) return null;
+  const text = transcript.toLocaleLowerCase('tr-TR');
+  const m =
+    text.match(/boy(?:u)?\s*[:=-]?\s*(\d{2,3}(?:[.,]\d)?)\s*(?:cm|santim|santimetre)?/u) ??
+    text.match(/(\d{2,3}(?:[.,]\d)?)\s*(?:cm|santim)\s+boy/u);
+  if (!m) return null;
+  const val = parseFloat(m[1].replace(',', '.'));
+  if (Number.isNaN(val) || val < 35 || val > 210) return null;
+  return Math.round(val * 10) / 10;
+}
+
+/**
+ * Ses dökümünden baş çevresi (cm) bilgisini deterministik olarak çözümler (ör. "baş çevresi 43,5 cm", "bç 43 cm").
+ */
+export function parseHeadCircumferenceCmFromTranscript(
+  transcript: string
+): number | null {
+  if (!transcript) return null;
+  const text = transcript.toLocaleLowerCase('tr-TR');
+  const m = text.match(
+    /(?:baş\s+çevresi|bç)\s*[:=-]?\s*(\d{2}(?:[.,]\d)?)\s*(?:cm|santim|santimetre)?/u
+  );
+  if (!m) return null;
+  const val = parseFloat(m[1].replace(',', '.'));
+  if (Number.isNaN(val) || val < 25 || val > 65) return null;
+  return Math.round(val * 10) / 10;
+}
+
 export function lookupWhoWeightReference(
   ageMonths: number,
   gender: Gender

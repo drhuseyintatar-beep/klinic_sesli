@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "verified": false,
+  "verifiedBy": "",
+  "verifiedAt": "",
+  "source": {
+    "name": "TEST_ONLY – gerçek kaynak hekim tarafından doldurulacak",
+    "edition": "TEST_ONLY",
+    "url": "TEST_ONLY"
+  },
+  "_aciklama": "Bu dosyadaki TÜM sayısal değerler TEST_ONLY örnektir ve klinik doz DEĞİLDİR. Gerçek değerleri sorumlu hekim girer, source{name,edition,url} alanını doldurur ve ancak ondan sonra verified:true, verifiedBy, verifiedAt alanlarını işaretler. verified:false iken (veya testOnly:true öğe varken) doz HESAPLANMAZ ve arayüzde 'Veri doğrulanmadı' gösterilir.",
+  "items": {
+    "vitaminD": {
+      "testOnly": true,
+      "product": { "label": "TEST_ONLY D3 oral damla", "iuPerDrop": 1 },
+      "ageRules": [
+        { "minAgeDays": 0, "maxAgeDays": 1, "iuPerDayMin": 1, "iuPerDayMax": 1 }
+      ]
+    },
+    "iron": {
+      "testOnly": true,
+      "product": { "label": "TEST_ONLY elementer demir oral damla", "concentrationMgPerMl": 1, "scaleStepMl": 0.1 },
+      "modes": [
+        {
+          "id": "term_fixed",
+          "mode": "fixed_mg_day",
+          "appliesTo": "term_no_anemia",
+          "active": true,
+          "minAgeDays": 0,
+          "maxAgeDays": 1,
+          "mgPerDay": 1,
+          "maxMgPerDay": 1
+        },
+        {
+          "id": "preterm_per_kg",
+          "mode": "mg_per_kg_day",
+          "appliesTo": "preterm_or_lbw",
+          "active": true,
+          "minAgeDays": 0,
+          "maxAgeDays": 1,
+          "mgPerKgPerDay": 1,
+          "maxMgPerDay": 1
+        },
+        {
+          "id": "anemia_per_kg",
+          "mode": "mg_per_kg_day",
+          "appliesTo": "anemia_treatment",
+          "active": false,
+          "minAgeDays": 0,
+          "maxAgeDays": 1,
+          "mgPerKgPerDay": 1,
+          "maxMgPerDay": 1
+        }
+      ]
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import {
   AI_DRAFT_BANNER,
+  APP_AUTHOR_COPYRIGHT,
   MANDATORY_DOCUMENT_FOOTER,
 } from '../shared/approvalGate';
 import {
@@ -37,8 +38,16 @@ import {
 } from '../services/incrementalAnalyzer';
 import { defaultOfflineQueue } from '../services/offlineQueueService';
 import { AdvancedDrawer } from './components/AdvancedDrawer';
+import { LiveChecklistBar } from './components/LiveChecklistBar';
 import { PrescriptionPanel } from './components/PrescriptionPanel';
+import { TemplateSelectorBar } from './components/TemplateSelectorBar';
+import { WellChildQuickPanel } from './components/WellChildQuickPanel';
 import { SAMPLE_CASES } from './sampleCases';
+import {
+  applyQuickChecklistSelection,
+  ChecklistTopicKey,
+  evaluateLiveChecklist,
+} from './services/liveChecklistTracker';
 import {
   prepareMaskedDictationForAnalyzer,
   SpeechCaptureController,
@@ -82,6 +91,10 @@ export const App: React.FC = () => {
   // Ön tanı düzenleme kutusu
   const [editingDiagId, setEditingDiagId] = useState<string | null>(null);
   const [editingDiagText, setEditingDiagText] = useState<string>('');
+  const [templateQuickFills, setTemplateQuickFills] = useState<Record<string, string>>({});
+  const [wellChildMarks, setWellChildMarks] = useState<
+    Record<string, 'yapiyor' | 'yapmiyor'>
+  >({});
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const speechControllerRef = useRef<SpeechCaptureController | null>(null);
@@ -200,7 +213,7 @@ export const App: React.FC = () => {
           onDocumentReady: (docId, card) => {
             completedCount += 1;
             setStreamingDocs((prev) => ({ ...prev, [docId]: card }));
-            setProgressPct(45 + Math.round((completedCount / 9) * 55));
+            setProgressPct(45 + Math.round((completedCount / 6) * 55));
           },
           onFastFallbackActivated: (msg) => {
             showToast(msg);
@@ -260,7 +273,7 @@ export const App: React.FC = () => {
     a.download = `PediScribe-Klinik-Paket-${approvedPkg.state.encounterId}.html`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('9 belge onaylandı ve Klinik Paket PDF dışa aktarıldı.');
+    showToast('6 belge onaylandı ve Klinik Paket PDF dışa aktarıldı.');
   };
 
   const handleExportOtcFamilyCard = () => {
@@ -319,9 +332,12 @@ export const App: React.FC = () => {
     <div className="app-shell">
       {/* Üst Gezinme Çubuğu */}
       <header className="top-nav">
-        <div className="brand">
+        <div className="brand" style={{ flexWrap: 'wrap' }}>
           <span>🩺 PediScribe</span>
           <span className="brand-badge">Klinik Paket • AB Vertex AI Sıfır Saklama</span>
+          <span style={{ fontSize: 12, fontWeight: 500, color: '#64748b' }}>
+            • Dr. Hüseyin Tatar (© 2026)
+          </span>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           {flowStep === 'step3_package' && (
@@ -420,7 +436,7 @@ export const App: React.FC = () => {
                 onClick={() =>
                   copyPlainText(
                     formatAllDocumentsPlainText(pkg),
-                    'Tüm 9 belge düz metin olarak kopyalandı'
+                    'Tüm 6 belge düz metin olarak kopyalandı'
                   )
                 }
               >
@@ -474,6 +490,7 @@ export const App: React.FC = () => {
 
       {/* ADIM 1 – SES GİRDİSİ (Büyük Tek Mikrofon + Duraklat/Bitir + Canlı Seviye ve Süre) */}
       {flowStep === 'step1_voice' && (
+        <>
         <section className="mic-hero">
           <button
             type="button"
@@ -548,7 +565,7 @@ export const App: React.FC = () => {
           </h1>
           <p style={{ margin: '0 0 14px 0', fontSize: 14, color: '#64748b', maxWidth: 560 }}>
             Zorunlu form alanı yoktur. Görüşmeyi dikte edin veya ses/döküm yükleyin;{' '}
-            <strong>"Muayeneyi Bitir"</strong> düğmesiyle 9 klinik belge tek ekranda otomatik hazırlanır.
+            <strong>"Muayeneyi Bitir"</strong> düğmesiyle 6 klinik belge tek ekranda otomatik hazırlanır.
           </p>
 
           <div style={{ width: 'min(680px, 100%)', marginBottom: 14 }}>
@@ -681,6 +698,36 @@ export const App: React.FC = () => {
             </div>
           </details>
         </section>
+
+        {/* Adım 1 Kartının Hemen Altında Aktif Muayene Kontrol Çubuğu */}
+        <LiveChecklistBar
+          evaluation={evaluateLiveChecklist({
+            finalTranscript: transcriptInput,
+            interimTranscript: interimText,
+            form: formInput,
+          })}
+          onQuickSelect={(key: ChecklistTopicKey, val: string) => {
+            const { nextTranscript, nextForm } = applyQuickChecklistSelection({
+              currentTranscript: transcriptInput,
+              currentForm: formInput,
+              key,
+              rawValue: val,
+            });
+            setTranscriptInput(nextTranscript);
+            setFormInput(nextForm);
+            const masked = prepareMaskedDictationForAnalyzer(
+              nextTranscript,
+              nextForm
+            );
+            setLiveState(
+              ingestTranscriptChunk(
+                createInitialEncounterState(nextForm),
+                masked.maskedText
+              )
+            );
+          }}
+        />
+        </>
       )}
 
       {/* ADIM 2 – ANALİZ (Otomatik İlerleme Çubuğu) */}
@@ -688,7 +735,7 @@ export const App: React.FC = () => {
         <section className="mic-hero" data-testid="analyzing-progress">
           <h2 style={{ margin: '0 0 10px 0' }}>Klinik Paket Hazırlanıyor...</h2>
           <p style={{ fontSize: 13, color: '#64748b', marginBottom: 16 }}>
-            Kimlik bilgileri maskelendi • Doz motoru ve 9 klinik belge paralel olarak üretiliyor
+            Kimlik bilgileri maskelendi • Doz motoru ve 6 klinik belge paralel olarak üretiliyor
           </p>
           <div
             style={{
@@ -715,6 +762,64 @@ export const App: React.FC = () => {
       {/* ADIM 3 – KLİNİK PAKET (Tek Kaydırmalı Ana Sayfa, 9 Açık Belge Kartı) */}
       {flowStep === 'step3_package' && (
         <main data-testid="clinical-package-page">
+          {/* 8 Hazır Klinik Şablon Rozeti & Tek Tıkla Seçici Çubuğu */}
+          {pkg?.templateMerge && (
+            <TemplateSelectorBar
+              templateMerge={pkg.templateMerge}
+              onSelectTemplate={async (tplId) => {
+                const refreshed = await generateClinicalPackageParallel({
+                  transcript: pkg.state.rawTranscript,
+                  form: pkg.state.form,
+                  manualTemplateOverride: tplId,
+                  doctorTemplateQuickFills: templateQuickFills,
+                });
+                setPkg(refreshed);
+                showToast(`"${refreshed.templateMerge?.primaryTemplate.title}" şablonuna geçildi.`);
+              }}
+            />
+          )}
+          {/* Sağlam Bebek Özet Kartı (well_child aktifken yaşla senkron) */}
+          {pkg?.templateMerge?.wellChildProtocol && (
+            <WellChildQuickPanel
+              protocol={pkg.templateMerge.wellChildProtocol}
+              onMarkMilestone={async (msId, status) => {
+                const nextMarks = { ...wellChildMarks, [msId]: status };
+                setWellChildMarks(nextMarks);
+                const refreshed = await generateClinicalPackageParallel({
+                  transcript: pkg.state.rawTranscript,
+                  form: pkg.state.form,
+                  manualTemplateOverride: pkg.templateMerge?.primaryTemplateId,
+                  doctorTemplateQuickFills: templateQuickFills,
+                  wellChildMilestoneMarks: nextMarks,
+                });
+                setPkg(refreshed);
+              }}
+              onSelectHipUsgStatus={async (status) => {
+                const nextForm = { ...pkg.state.form, kalcaUsgDurumu: status };
+                const refreshed = await generateClinicalPackageParallel({
+                  transcript: pkg.state.rawTranscript,
+                  form: nextForm,
+                  manualTemplateOverride: pkg.templateMerge?.primaryTemplateId,
+                  doctorTemplateQuickFills: templateQuickFills,
+                  wellChildMilestoneMarks: wellChildMarks,
+                });
+                setPkg(refreshed);
+                showToast(`Kalça USG durumu: ${status}`);
+              }}
+              onTransferProphylaxisToPrescriptions={() => {
+                const wc = pkg.templateMerge?.wellChildProtocol;
+                if (!wc) return;
+                const nextA = [...pkg.receteA];
+                const nextB = [...pkg.receteB];
+                const iron = wc.prophylaxis.iron.rxDraftItem;
+                if (iron && !nextA.some((r) => r.drug.id === iron.drug.id)) nextA.push(iron);
+                const vitD = wc.prophylaxis.vitaminD.otcDraftItem;
+                if (vitD && !nextB.some((o) => o.product.id === vitD.product.id)) nextB.push(vitD);
+                setPkg({ ...pkg, receteA: nextA, receteB: nextB });
+                showToast('D vitamini ve demir profilaksisi Reçete A/B\'ye aktarıldı.');
+              }}
+            />
+          )}
           {/* Ses vs Form Kilo Çelişkisi Varsa Hekim Seçimi */}
           {pkg?.state.weightAge.celiskiVar && (
             <div className="yellow-warning-box">
@@ -800,15 +905,34 @@ export const App: React.FC = () => {
                     </div>
                     <div className="quick-glance-cell">
                       <h4>İlaç Önerileri</h4>
-                      <div>{g.ilacOnerileri.join(' | ') || 'Destek izlem'}</div>
+                      {g.ilacOnerileri.length > 0 ? (
+                        <ul
+                          style={{ margin: 0, paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 4 }}
+                          data-testid="quick-glance-meds-list"
+                        >
+                          {g.ilacOnerileri.map((med, i) => (
+                            <li key={i}>{med}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <div>Destek izlem</div>
+                      )}
                     </div>
                     <div className="quick-glance-cell">
                       <h4>Tedavi Önerileri</h4>
-                      <div>{g.tedaviOnerileri.slice(0, 2).join(' • ')}</div>
+                      <ul style={{ margin: 0, paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                        {g.tedaviOnerileri.slice(0, 3).map((t, i) => (
+                          <li key={i}>{t}</li>
+                        ))}
+                      </ul>
                     </div>
                     <div className="quick-glance-cell">
                       <h4>İstenecek Tetkikler</h4>
-                      <div>{g.istenecekTetkikler.join(' • ')}</div>
+                      <ul style={{ margin: 0, paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                        {g.istenecekTetkikler.map((lab, i) => (
+                          <li key={i}>{lab}</li>
+                        ))}
+                      </ul>
                     </div>
                     <div
                       className="quick-glance-cell"
@@ -980,29 +1104,89 @@ export const App: React.FC = () => {
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                     {card.statements.map((stmt) => (
+                      <div key={stmt.id} style={{ fontSize: 13, whiteSpace: 'pre-line' }}>
+                        <strong>{stmt.section}:</strong>{' '}
+                        {stmt.text.includes('\n') ? `\n${stmt.text}` : stmt.text}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Kart 2 (Fizik Muayene) İçinde Şablonun [Ş] Eksik Alanları İçin Tek Dokunuşla Hızlı Tamamlama */}
+                {docId === 'fizik_muayene' && pkg?.templateMerge && (
+                  <div
+                    style={{
+                      marginTop: 12,
+                      paddingTop: 10,
+                      borderTop: '1px dashed #cbd5e1',
+                    }}
+                    data-testid="template-exam-quickfill-section"
+                  >
+                    <div
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 700,
+                        color: '#334155',
+                        marginBottom: 6,
+                      }}
+                    >
+                      Şablon Muayene Alanları ({pkg.templateMerge.primaryTemplate.title}) — Tek Tıkla Tamamla:
+                    </div>
+                    {pkg.templateMerge.mergedExamFields.map((field) => (
                       <div
-                        key={stmt.id}
-                        className={
-                          stmt.source === 'Ç' && card.status !== 'onaylandi'
-                            ? 'statement-inference'
-                            : ''
-                        }
-                        style={{ fontSize: 13 }}
+                        key={field.key}
+                        style={{
+                          padding: '6px 8px',
+                          background: field.isUnfilled ? '#fffbeb' : '#f0fdf4',
+                          border: `1px solid ${field.isUnfilled ? '#fcd34d' : '#bbf7d0'}`,
+                          borderRadius: 6,
+                          marginBottom: 6,
+                          fontSize: 12,
+                        }}
                       >
-                        <strong>{stmt.section}:</strong> {stmt.text}
-                        <span
-                          className={`source-chip source-chip-${
-                            stmt.source === 'Ç'
-                              ? 'C'
-                              : stmt.source === 'GEÇMİŞ'
-                              ? 'GECMIS'
-                              : stmt.source
-                          }`}
-                        >
-                          {stmt.source === 'Ç' && card.status !== 'onaylandi'
-                            ? 'Çıkarım [Ç]'
-                            : `[${stmt.source}]`}
-                        </span>
+                        <div>
+                          <strong>{field.label}:</strong>{' '}
+                          <span style={{ color: field.isUnfilled ? '#b45309' : '#15803d' }}>
+                            {field.value}
+                          </span>
+                        </div>
+                        {field.isUnfilled && field.quickFillOptions.length > 0 && (
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 5 }}>
+                            {field.quickFillOptions.map((opt) => (
+                              <button
+                                key={opt}
+                                type="button"
+                                className="btn"
+                                style={{ padding: '2px 8px', fontSize: 11 }}
+                                onClick={async () => {
+                                  const nextFills = {
+                                    ...templateQuickFills,
+                                    [field.key]: opt,
+                                  };
+                                  setTemplateQuickFills(nextFills);
+                                  const updated = await generateClinicalPackageParallel({
+                                    transcript: pkg.state.rawTranscript,
+                                    form: pkg.state.form,
+                                    manualTemplateOverride: pkg.templateMerge?.manualOverrideActive
+                                      ? pkg.templateMerge.primaryTemplateId
+                                      : undefined,
+                                    doctorTemplateQuickFills: nextFills,
+                                  });
+                                  // Kart 2 metnine de seçilen şablon bulgusunu ekle
+                                  const enriched = editDocumentContentByDoctor({
+                                    pkg: updated,
+                                    docId: 'fizik_muayene',
+                                    newContent: `${updated.documents.fizik_muayene.content}\n${field.label}: ${opt}`,
+                                  });
+                                  setPkg(enriched);
+                                  showToast(`"${field.label}" alanı eklendi.`);
+                                }}
+                              >
+                                + {opt}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -1129,6 +1313,11 @@ export const App: React.FC = () => {
           ✓ {toastMessage}
         </div>
       )}
+
+      {/* Uygulama Telif ve Hazırlayan Altbilgisi */}
+      <footer className="app-footer" data-testid="app-author-footer">
+        © {APP_AUTHOR_COPYRIGHT}
+      </footer>
     </div>
   );
 };

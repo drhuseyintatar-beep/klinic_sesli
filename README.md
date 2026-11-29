@@ -23,3 +23,8 @@ npm run dev
 npm test
 npm run build
 ```
+
+---
+
+**Bu uygulama Dr. Hüseyin Tatar tarafından hazırlanmıştır. Copyright 2026**
+

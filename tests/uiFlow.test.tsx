@@ -20,11 +20,11 @@ describe('Sadeleştirilmiş 3 Adımlı Poliklinik Arayüzü (Klinik Paket Tek Ek
     const finishBtn = screen.getByTestId('finish-encounter-btn');
     fireEvent.click(finishBtn);
 
-    // Tıklama gerekmeden doğrudan Klinik Paket sayfası ve 9 belge kartı görünmeli
+    // Tıklama gerekmeden doğrudan Klinik Paket sayfası ve 6 belge kartı görünmeli
     await waitFor(() => {
       expect(screen.getByTestId('clinical-package-page')).toBeInTheDocument();
       expect(screen.getByTestId('doc-card-anamnez')).toBeInTheDocument();
-      expect(screen.getByTestId('doc-card-rapor_sevk')).toBeInTheDocument();
+      expect(screen.getByTestId('doc-card-aile_karti')).toBeInTheDocument();
     });
 
     const expectedDocIds = [
@@ -33,14 +33,14 @@ describe('Sadeleştirilmiş 3 Adımlı Poliklinik Arayüzü (Klinik Paket Tek Ek
       'on_tani',
       'tetkik_istem',
       'recete',
-      'soap_epikriz',
       'aile_karti',
-      'kontrol_sevk',
-      'rapor_sevk',
     ];
     for (const id of expectedDocIds) {
       expect(screen.getByTestId(`doc-card-${id}`)).toBeInTheDocument();
     }
+    expect(screen.queryByTestId('doc-card-soap_epikriz')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('doc-card-kontrol_sevk')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('doc-card-rapor_sevk')).not.toBeInTheDocument();
 
     // Üstte Hızlı Bakış Kutusu, Kırmızı Bayraklar ve yeşil SESTEN – 6,4 kg rozeti görünmeli
     expect(screen.getByTestId('quick-glance-box')).toBeInTheDocument();
@@ -49,7 +49,7 @@ describe('Sadeleştirilmiş 3 Adımlı Poliklinik Arayüzü (Klinik Paket Tek Ek
       'SESTEN – 6,4 kg'
     );
 
-    // Tek tıkla "Tümünü Kopyala" tüm 9 belgeyi kopyalamalı
+    // Tek tıkla "Tümünü Kopyala" tüm 6 belgeyi kopyalamalı
     fireEvent.click(screen.getByTestId('copy-all-btn'));
     await waitFor(() => {
       expect(writeTextMock).toHaveBeenCalledTimes(1);
@@ -57,6 +57,9 @@ describe('Sadeleştirilmiş 3 Adımlı Poliklinik Arayüzü (Klinik Paket Tek Ek
     const copiedPayload = writeTextMock.mock.calls[0][0] as string;
     expect(copiedPayload).toContain('1. ANAMNEZ');
     expect(copiedPayload).toContain('5. REÇETE A (HEKİM) & REÇETE B (OTC)');
-    expect(copiedPayload).toContain('9. RAPOR / SEVK YAZISI');
+    expect(copiedPayload).toContain('6. AİLE KARTI');
+    expect(copiedPayload).not.toContain('SOAP EPİKRİZ');
+    expect(copiedPayload).not.toContain('KONTROL & SEVK');
+    expect(copiedPayload).not.toContain('RAPOR / SEVK YAZISI');
   });
 });

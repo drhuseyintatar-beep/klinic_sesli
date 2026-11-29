@@ -308,6 +308,106 @@
       "kaynak_notu": "<2 ay (60 gün) bebeklerde hiperbilirubinemi ve kernikterus riski nedeniyle kesinlikle kontrendikedir."
     },
     {
+      "id": "setirizin_pediatrik",
+      "etkin_madde": "Setirizin Dihidroklorür (2. Kuşak H1 Antihistaminik)",
+      "ticari_ornekler": ["Zyrtec Pediatrik Oral Çözelti", "Allerset Şurup"],
+      "endikasyonlar": ["Akut ürtiker (anjiyoödem/anaflaksi dışlanmış vakalarda kaşıntı ve plak kontrolü)", "Alerjik rinit"],
+      "doz_baz": "mg_kg_doz",
+      "mg_kg_doz": 0.25,
+      "gunluk_bolunme": 1,
+      "varsayilan_gun": 5,
+      "min_tek_doz_mg": 1.25,
+      "maks_tek_doz_mg": 10,
+      "maks_gunluk_doz_mg": 10,
+      "yol": "PO",
+      "formlar": [
+        {
+          "form_id": "setirizin_sol_5_5",
+          "ad": "Oral Çözelti 5 mg / 5 mL (1 mg/mL)",
+          "tip": "surup",
+          "konsantrasyon_mg_ml": 1,
+          "konsantrasyon_etiketi": "5 mg/5 mL",
+          "olcek_adimi_ml": 0.5,
+          "ambalaj_ml": 75
+        }
+      ],
+      "min_yas_gun": 180,
+      "kontrendikasyonlar": ["<6 ay bebekler", "Ağır böbrek yetmezliği"],
+      "etkilesimler": ["sedatifler", "diger_antihistaminikler"],
+      "ilac_sinifi": "ikinci_kusak_antihistaminik",
+      "antibiyotik_mi": false,
+      "yuksek_risk": false,
+      "engelli": false,
+      "kaynak_notu": "EAACI/GA2LEN Pediatrik Ürtiker Rehberi & TİTCK KÜB: ≥6 ay için ~0,25 mg/kg/gün (6–24 ay 2,5 mg/gün; 2–5 yaş 2,5–5 mg/gün; ≥6 yaş maks 10 mg/gün)."
+    },
+    {
+      "id": "desloratadin_pediatrik",
+      "etkin_madde": "Desloratadin (2. Kuşak H1 Antihistaminik)",
+      "ticari_ornekler": ["Aerius Oral Çözelti", "Deloday Şurup"],
+      "endikasyonlar": ["Akut/kronik ürtiker (≥6 ay)"],
+      "doz_baz": "mg_kg_doz",
+      "mg_kg_doz": 0.1,
+      "gunluk_bolunme": 1,
+      "varsayilan_gun": 5,
+      "min_tek_doz_mg": 1,
+      "maks_tek_doz_mg": 5,
+      "maks_gunluk_doz_mg": 5,
+      "yol": "PO",
+      "formlar": [
+        {
+          "form_id": "desloratadin_sol_25_5",
+          "ad": "Oral Çözelti 2,5 mg / 5 mL (0,5 mg/mL)",
+          "tip": "surup",
+          "konsantrasyon_mg_ml": 0.5,
+          "konsantrasyon_etiketi": "2,5 mg/5 mL",
+          "olcek_adimi_ml": 0.5,
+          "ambalaj_ml": 150
+        }
+      ],
+      "min_yas_gun": 180,
+      "kontrendikasyonlar": ["<6 ay bebekler", "Loratadin/desloratadin aşırı duyarlılığı"],
+      "etkilesimler": ["diger_antihistaminikler"],
+      "ilac_sinifi": "ikinci_kusak_antihistaminik",
+      "antibiyotik_mi": false,
+      "yuksek_risk": false,
+      "engelli": false,
+      "kaynak_notu": "TİTCK KÜB: 6–11 ay 1 mg (2 mL), 1–5 yaş 1,25 mg (2,5 mL), 6–11 yaş 2,5 mg (5 mL), ≥12 yaş 5 mg."
+    },
+    {
+      "id": "fusidik_asit_oftalmik",
+      "etkin_madde": "Fusidik Asit (%1 Oftalmik Viskoz Damla)",
+      "ticari_ornekler": ["Fucithalmic %1 Göz Damlası"],
+      "endikasyonlar": ["Akut pürülan / bakteriyel konjonktivit (yenidoğan dönemi sonrası)"],
+      "doz_baz": "sabit_mg_gun",
+      "sabit_mg_gun": 10,
+      "gunluk_bolunme": 2,
+      "varsayilan_gun": 5,
+      "min_tek_doz_mg": 5,
+      "maks_tek_doz_mg": 10,
+      "maks_gunluk_doz_mg": 20,
+      "yol": "Oftalmik",
+      "formlar": [
+        {
+          "form_id": "fusidik_oft_10mg_g",
+          "ad": "Viskoz Göz Damlası %1 (10 mg/g — günde 2×1 damla)",
+          "tip": "damla",
+          "konsantrasyon_mg_ml": 10,
+          "konsantrasyon_etiketi": "%1 Oftalmik (2×1 damla)",
+          "olcek_adimi_ml": 0.5,
+          "ambalaj_ml": 5
+        }
+      ],
+      "min_yas_gun": 28,
+      "kontrendikasyonlar": ["<28 gün yenidoğan konjonktiviti (Gonokok/Klamidya açısından acil sistemik değerlendirme gerekir!)", "Fusidik asit aşırı duyarlılığı"],
+      "etkilesimler": [],
+      "ilac_sinifi": "topikal_oftalmik_antibiyotik",
+      "antibiyotik_mi": true,
+      "yuksek_risk": false,
+      "engelli": false,
+      "kultur_notu_zorunlu": true,
+      "kaynak_notu": "Pürülan konjonktivitte her iki/tutulan göze günde 2 kez 1 damla × 5–7 gün; <28 gün yenidoğanda oftalmia neonatorum açısından acil sevk gerekir."
+    },
+    {
       "id": "loperamid",
       "etkin_madde": "Loperamid",
       "ticari_ornekler": ["Lopermid", "İmodium"],

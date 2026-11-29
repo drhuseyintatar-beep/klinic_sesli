@@ -1,5 +1,9 @@
 import milestonesJson from '../data/milestones.json';
 import vaccineJson from '../data/vaccineSchedule.json';
+import type {
+  WellChildRoutineVaccineItem,
+  WellChildSpecialVaccineItem,
+} from '../shared/types';
 
 export interface VaccineItemStatus {
   id: string;
@@ -32,6 +36,227 @@ export interface VaccineAndMilestoneEvaluation {
   onerilenKontrolTarihi: string;
   muayeneNotuBolumu: string;
   aileKartiOzeti: string;
+}
+
+interface RoutineWindowJson {
+  ay: number;
+  etiket: string;
+  routineVaccines: string[];
+  not: string;
+}
+
+interface SpecialVaccineJson {
+  id: string;
+  asi_adi: string;
+  doz_etiketi: string;
+  pencere_etiketi: string;
+  hedef_ay_min: number;
+  hedef_ay_maks: number;
+  ilk_doz_ust_sinir_gun?: number;
+  son_doz_ust_sinir_gun?: number;
+  gereken_onceki_doz_id?: string;
+  sema_notu: string;
+  koruyuculuk_aciklamasi: string;
+}
+
+interface VaccineExceptionJson {
+  id: string;
+  kosul: string;
+  hedef_ay: number;
+  asi_adi: string;
+  doz_etiketi: string;
+  not: string;
+}
+
+interface VaccineScheduleRootJson {
+  kaynak: string;
+  kaynak_surum_yili: number;
+  son_dogrulama: string;
+  surum: string;
+  istisnalar?: VaccineExceptionJson[];
+  aylik_pencereler: RoutineWindowJson[];
+  specialVaccinesCEHAD: SpecialVaccineJson[];
+}
+
+const VACCINE_ROOT = vaccineJson as unknown as VaccineScheduleRootJson;
+
+export const ROUTINE_VACCINE_WINDOWS: readonly RoutineWindowJson[] =
+  VACCINE_ROOT.aylik_pencereler;
+export const SPECIAL_VACCINES_CEHAD: readonly SpecialVaccineJson[] =
+  VACCINE_ROOT.specialVaccinesCEHAD;
+export const HBSAG_POSITIVE_MOTHER_EXCEPTION: VaccineExceptionJson | null =
+  VACCINE_ROOT.istisnalar?.find((i) => i.id === 'hbsag_pozitif_anne_hepb_2') ?? null;
+
+/**
+ * Aşı takvimi dosyasında kaynak sürüm yılı (`kaynak_surum_yili`) ve son doğrulama tarihi (`son_dogrulama`) zorunludur.
+ */
+export function validateVaccineScheduleMetadata(data: unknown): string[] {
+  const errors: string[] = [];
+  if (typeof data !== 'object' || data === null) {
+    return ['Aşı takvimi kök nesnesi bulunamadı'];
+  }
+  const obj = data as Record<string, unknown>;
+  if (
+    typeof obj.kaynak_surum_yili !== 'number' ||
+    !Number.isInteger(obj.kaynak_surum_yili) ||
+    obj.kaynak_surum_yili < 2000 ||
+    obj.kaynak_surum_yili > 2100
+  ) {
+    errors.push('kaynak_surum_yili (4 haneli yıl) zorunludur');
+  }
+  if (
+    typeof obj.son_dogrulama !== 'string' ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(obj.son_dogrulama.trim())
+  ) {
+    errors.push('son_dogrulama (YYYY-AA-GG) zorunludur');
+  }
+  return errors;
+}
+
+export function getVaccineScheduleSourceInfo(): import('../shared/types').VaccineScheduleSourceInfo {
+  const errors = validateVaccineScheduleMetadata(VACCINE_ROOT);
+  if (errors.length > 0) {
+    throw new Error(`data/vaccineSchedule.json zorunlu alan hatası: ${errors.join('; ')}`);
+  }
+  return {
+    kaynak: VACCINE_ROOT.kaynak,
+    kaynakSurumYili: VACCINE_ROOT.kaynak_surum_yili,
+    sonDogrulama: VACCINE_ROOT.son_dogrulama,
+    surum: VACCINE_ROOT.surum,
+  };
+}
+
+export const ROTAVIRUS_FIRST_DOSE_LOCK_TEXT =
+  '1. doz başlangıç üst sınırı (14 hf 6 gün) aşıldığı için başlanmaz';
+export const ROTAVIRUS_FAMILY_15TH_WEEK_NOTE =
+  'Rotavirüs aşısının 1. dozu en geç 14 hafta 6 günlükken (15. haftadan önce) başlanmalıdır; bu sınır aşıldıysa aşıya başlanmaz. Son doz en geç 32 hafta 0 günde tamamlanır.';
+
+function normalizeTr(s: string): string {
+  return s.toLocaleLowerCase('tr-TR').trim();
+}
+
+function isVaccineRecorded(completed: string[], idOrName: string, altName?: string): boolean {
+  const target = normalizeTr(idOrName);
+  const alt = altName ? normalizeTr(altName) : null;
+  return completed.some((c) => {
+    const n = normalizeTr(c);
+    return n === target || (alt !== null && (n === alt || alt.includes(n) && n.length > 6));
+  });
+}
+
+/**
+ * Sağlam çocuk izlemi için KRONOLOJİK yaşa göre T.C. Sağlık Bakanlığı rutin GBP penceresi
+ * ve ÇEHAD özel aşı önerilerini döndürür (prematürede de düzeltilmiş yaş KULLANILMAZ).
+ */
+export function evaluateWellChildVaccineWindow(params: {
+  chronologicalAgeMonths: number;
+  chronologicalAgeDays: number;
+  completedVaccines?: string[];
+}): {
+  routineWindowMonth: number;
+  routineWindowNoteTr: string;
+  dueRoutineVaccines: WellChildRoutineVaccineItem[];
+  catchUpCheckVaccines: WellChildRoutineVaccineItem[];
+  specialVaccinesCEHAD: WellChildSpecialVaccineItem[];
+  familySpecialVaccinesPdfNotes: string[];
+} {
+  const months = Math.max(0, params.chronologicalAgeMonths);
+  const days = Math.max(0, params.chronologicalAgeDays);
+  const completed = params.completedVaccines ?? [];
+
+  const eligibleWindows = ROUTINE_VACCINE_WINDOWS.filter((w) => w.ay <= months + 0.001);
+  const currentWindow =
+    eligibleWindows.length > 0
+      ? eligibleWindows[eligibleWindows.length - 1]
+      : ROUTINE_VACCINE_WINDOWS[0];
+
+  const dueRoutineVaccines = currentWindow.routineVaccines.map((name, idx) => ({
+    id: `routine_${currentWindow.ay}_${idx}`,
+    name,
+    doseLabel: name,
+    targetMonth: currentWindow.ay,
+    status: isVaccineRecorded(completed, name)
+      ? ('yapilmis' as const)
+      : ('bu_ay_yapilacak' as const),
+    noteTr: currentWindow.not,
+  }));
+
+  const catchUpCheckVaccines = ROUTINE_VACCINE_WINDOWS.filter(
+    (w) => w.ay < currentWindow.ay
+  ).flatMap((w) =>
+    w.routineVaccines
+      .filter((name) => !isVaccineRecorded(completed, name))
+      .map((name, idx) => ({
+        id: `catchup_${w.ay}_${idx}`,
+        name,
+        doseLabel: name,
+        targetMonth: w.ay,
+        status: 'eksik_kontrol' as const,
+        noteTr: `${w.etiket} aşısı kayıtta görünmüyor – aşı kartı/e-Nabız kaydından teyit edin; eksikse hekim kararıyla telafi planlanır.`,
+      }))
+  );
+
+  const rota1Done =
+    isVaccineRecorded(completed, 'cehad_rotavirus_1') ||
+    completed.some((c) => /rotavir[üu]s/i.test(c));
+
+  const specialVaccinesCEHAD = SPECIAL_VACCINES_CEHAD.filter(
+    (s) => months >= s.hedef_ay_min - 0.001 && months <= s.hedef_ay_maks + 0.999
+  ).map((s) => {
+    const done = isVaccineRecorded(completed, s.id, `${s.asi_adi} ${s.doz_etiketi}`);
+    let status: 'onerilir' | 'yas_siniri_engelli' | 'yapilmis' = done
+      ? 'yapilmis'
+      : 'onerilir';
+    let lockWarningTr: string | undefined;
+
+    if (!done && s.id.startsWith('cehad_rotavirus')) {
+      const firstLimit = s.ilk_doz_ust_sinir_gun ?? 104;
+      const lastLimit = s.son_doz_ust_sinir_gun ?? 224;
+      const isFirstDose = s.id === 'cehad_rotavirus_1';
+      if ((isFirstDose || !rota1Done) && days > firstLimit) {
+        status = 'yas_siniri_engelli';
+        lockWarningTr = isFirstDose
+          ? `Bebek ${Math.floor(days / 7)} hafta ${days % 7} günlük: ${ROTAVIRUS_FIRST_DOSE_LOCK_TEXT}.`
+          : `Daha önce hiç Rotavirüs aşısı yapılmamış (${Math.floor(days / 7)} hafta ${days % 7} günlük): ${ROTAVIRUS_FIRST_DOSE_LOCK_TEXT}.`;
+      } else if (days > lastLimit) {
+        status = 'yas_siniri_engelli';
+        lockWarningTr =
+          'Rotavirüs son doz üst sınırı (32 hf 0 gün) aşıldığı için kalan doz uygulanmaz.';
+      }
+    }
+
+    return {
+      id: s.id,
+      name: s.asi_adi,
+      doseLabel: s.doz_etiketi,
+      windowLabel: s.pencere_etiketi,
+      status,
+      lockWarningTr,
+      scheduleNoteTr: s.sema_notu,
+      protectionSummaryTr: s.koruyuculuk_aciklamasi,
+    };
+  });
+
+  const familySpecialVaccinesPdfNotes: string[] = [];
+  const seenNames = new Set<string>();
+  for (const sv of specialVaccinesCEHAD) {
+    if (sv.status === 'onerilir' && !seenNames.has(sv.name)) {
+      seenNames.add(sv.name);
+      familySpecialVaccinesPdfNotes.push(sv.protectionSummaryTr);
+    }
+  }
+  if (specialVaccinesCEHAD.some((s) => s.id.startsWith('cehad_rotavirus'))) {
+    familySpecialVaccinesPdfNotes.push(ROTAVIRUS_FAMILY_15TH_WEEK_NOTE);
+  }
+
+  return {
+    routineWindowMonth: currentWindow.ay,
+    routineWindowNoteTr: currentWindow.not,
+    dueRoutineVaccines,
+    catchUpCheckVaccines,
+    specialVaccinesCEHAD,
+    familySpecialVaccinesPdfNotes,
+  };
 }
 
 /**

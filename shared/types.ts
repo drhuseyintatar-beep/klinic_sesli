@@ -57,8 +57,11 @@ export interface PatientFormInput {
   kiloKg?: number;
   boyCm?: number;
   basCevresiCm?: number;
+  dogumAgirligiGram?: number;
   prematureMi?: boolean;
   gestasyonHaftasi?: number;
+  kalcaUsgDurumu?: HipUsgStatusOption;
+  maternalHbsAgStatus?: MaternalHbsAgStatus;
   anaSikayet?: string;
   sikayetSuresi?: string;
   oncekiIlaclar?: string[];
@@ -178,7 +181,7 @@ export interface FormularyDrug {
   min_tek_doz_mg?: number;
   maks_tek_doz_mg: number;
   maks_gunluk_doz_mg: number;
-  yol: 'PO' | 'IM/IV' | 'Topikal' | 'İntranazal';
+  yol: 'PO' | 'IM/IV' | 'Topikal' | 'İntranazal' | 'Oftalmik';
   formlar: DrugFormOption[];
   min_yas_gun: number;
   kontrendikasyonlar: string[];
@@ -201,8 +204,19 @@ export interface OtcFormularyProduct {
   endikasyonlar: string[];
   min_yas_gun: number;
   min_yas_etiketi: string;
-  doz_tipi: 'mg_kg_doz' | 'sabit_ml' | 'sase_plani' | 'damla' | 'topikal';
+  doz_tipi:
+    | 'mg_kg_doz'
+    | 'yas_kademeli_mg'
+    | 'sabit_ml'
+    | 'sase_plani'
+    | 'damla'
+    | 'topikal'
+    | 'bakim_onerisi';
   mg_kg_doz?: number | [number, number];
+  yas_kademeli_doz?: {
+    alti_ay_alti_mg_gun: number;
+    alti_ay_ustu_mg_gun: number;
+  };
   sabit_doz_ml?: number;
   sabit_doz_aciklama?: string;
   gunluk_siklik: number;
@@ -290,10 +304,12 @@ export interface OtcDraftItem {
   secilenFormId: string;
   dozSonucu: DoseCalculationResult;
   ornekUrunNotu: string;
+  kaynakSorguRozeti?: string;
   cakismaUyarilari: string[];
   hekimOnayDurumu: 'bekliyor' | 'onaylandi' | 'reddedildi';
   elleDuzenlendiMi: boolean;
   elleDuzenlenenMg?: number;
+  elleDuzenlenenDozSatiri?: string;
 }
 
 export interface BlockedDrugNotice {
@@ -310,10 +326,7 @@ export type ClinicalDocumentId =
   | 'on_tani'
   | 'tetkik_istem'
   | 'recete'
-  | 'soap_epikriz'
-  | 'aile_karti'
-  | 'kontrol_sevk'
-  | 'rapor_sevk';
+  | 'aile_karti';
 
 export interface SourcedStatement {
   id: string;
@@ -424,11 +437,235 @@ export interface EncounterState {
   incrementalChunksProcessed: number;
 }
 
+export type ClinicalTemplateId =
+  | 'urti'
+  | 'age'
+  | 'bronchiolitis'
+  | 'aom'
+  | 'exanthem'
+  | 'urticaria'
+  | 'conjunctivitis'
+  | 'well_child'
+  | 'tonsillopharyngitis'
+  | 'uti'
+  | 'croup';
+
+export type TemplateFieldSourceTag = '[D]' | '[Ş]' | '[Ç]';
+
+export interface ClinicalTemplateExamFieldDef {
+  key: string;
+  label: string;
+  critical?: boolean;
+  quickFillOptions: string[];
+  speechMatchKeywords: string[];
+}
+
+export interface ClinicalTemplateRosFieldDef {
+  key: string;
+  label: string;
+  quickFillOptions: string[];
+}
+
+export interface ClinicalTemplateDefinition {
+  id: ClinicalTemplateId;
+  title: string;
+  icd10Suggestion: { code: string; name: string };
+  triggerKeywords: string[];
+  ageConstraintNote?: string;
+  requiredROS: ClinicalTemplateRosFieldDef[];
+  examFields: ClinicalTemplateExamFieldDef[];
+  redFlagRules: Array<{
+    id: string;
+    condition: string;
+    warningTr: string;
+  }>;
+  prescriptionAProtocol: {
+    candidateDrugIds: string[];
+    indicationCriteriaTr: string;
+    requiresAntibioticGate?: boolean;
+  };
+  prescriptionBProtocol: {
+    candidateOtcIds: string[];
+    supportiveNotesTr: string[];
+  };
+  parentCareNotes: string[];
+  followUpPlanTr: string;
+}
+
+export interface MergedTemplateField {
+  key: string;
+  label: string;
+  value: string;
+  tag: TemplateFieldSourceTag; // [D] dikteden, [Ş] şablon boş alan ("Belirtilmedi – Hekim doldurur"), [Ç] çıkarım/skor
+  isUnfilled: boolean;
+  critical: boolean;
+  quickFillOptions: string[];
+}
+
+export interface TemplateClinicalScore {
+  name: string;
+  valueText: string;
+  tag: '[Ç]';
+  details: string;
+}
+
+export type HipUsgStatusOption =
+  | 'girilmedi'
+  | 'USG İstendi (4-6. hafta)'
+  | 'Graf Tip Ia/Ib (Normal)'
+  | 'Graf Tip IIa (Kontrol USG)'
+  | 'Patolojik / Ortopedi Sevki';
+
+export type WellChildMilestoneDomain =
+  | 'Sosyal/Duygusal'
+  | 'Dil/İletişim'
+  | 'Bilişsel'
+  | 'Hareket/Fiziksel';
+
+export type WellChildMilestoneStatus = 'yapiyor' | 'yapmiyor' | 'sorgulanmadi';
+
+export interface WellChildMilestoneItem {
+  id: string;
+  domain: WellChildMilestoneDomain;
+  text: string;
+  targetMonth: number;
+  status: WellChildMilestoneStatus;
+  badgeText: string; // "[D] YAPIYOR" | "[D] YAPMIYOR" | "[Ş] Sorgulanmadı – Hekim işaretler"
+}
+
+export interface WellChildScreeningItem {
+  id: string;
+  title: string;
+  category: 'kalca_gkd' | 'isitme' | 'kirmizi_refle' | 'otizm_mchat' | 'anemi_hemogram' | 'genel';
+  statusBadge: string;
+  highRiskWarning?: string;
+}
+
+export interface WellChildRoutineVaccineItem {
+  id: string;
+  name: string;
+  doseLabel: string;
+  targetMonth: number;
+  status: 'bu_ay_yapilacak' | 'eksik_kontrol' | 'yapilmis' | 'yaklasan';
+  noteTr: string;
+}
+
+export interface WellChildSpecialVaccineItem {
+  id: string;
+  name: string;
+  doseLabel: string;
+  windowLabel: string;
+  status: 'onerilir' | 'yas_siniri_engelli' | 'yapilmis';
+  lockWarningTr?: string;
+  scheduleNoteTr: string;
+  protectionSummaryTr: string;
+}
+
+export type MaternalHbsAgStatus = 'pozitif' | 'negatif' | 'bilinmiyor';
+
+export interface WellChildConfirmationPoint {
+  severity: 'kirmizi' | 'normal';
+  text: string;
+}
+
+export interface VaccineScheduleSourceInfo {
+  kaynak: string;
+  kaynakSurumYili: number;
+  sonDogrulama: string;
+  surum: string;
+}
+
+export interface WellChildProphylaxisPlan {
+  vitaminD: {
+    active: boolean;
+    usable: boolean;
+    iuText: string;
+    dropEquivalentText: string;
+    tag: '[Ç]';
+    otcDraftItem: OtcDraftItem | null;
+    note: string | null;
+    summaryLine: string;
+  };
+  iron: {
+    eligibleNow: boolean;
+    isPretermOrLbwProtocol: boolean;
+    category: 'term_no_anemia' | 'preterm_or_lbw' | 'anemia_treatment';
+    selectedMode: string | null;
+    mgKgPerDayTarget: number | null;
+    dailyElementalMg: number | null;
+    mlPerDose: number | null;
+    dropEquivalentText: string;
+    tag: '[Ç]';
+    rxDraftItem: PrescriptionDraftItem | null;
+    warningOrStartNote: string | null;
+    hemogramFerritinReminder: string | null;
+    summaryLine: string;
+  };
+}
+
+export interface WellChildProtocolResult {
+  chronologicalAgeMonths: number;
+  chronologicalAgeDays: number;
+  correctedAgeMonths: number | null;
+  milestoneAgeMonthsUsed: number;
+  vaccineAgeMonthsUsed: number;
+  isPremature: boolean;
+  gestationalWeeks?: number;
+  milestones: WellChildMilestoneItem[];
+  milestoneRedFlagWarning: string | null;
+  prophylaxis: WellChildProphylaxisPlan;
+  prophylaxisDataStatus: {
+    verified: boolean;
+    usable: boolean;
+    testOnly: boolean;
+    message: string | null;
+    sourceLabel: string;
+  };
+  maternalHbsAgStatus: MaternalHbsAgStatus;
+  teyitGerekenNoktalar: WellChildConfirmationPoint[];
+  vaccineSourceInfo: VaccineScheduleSourceInfo;
+  routineWindowMonth: number;
+  routineWindowNoteTr: string;
+  dueRoutineVaccines: WellChildRoutineVaccineItem[];
+  catchUpCheckVaccines: WellChildRoutineVaccineItem[];
+  specialVaccinesCEHAD: WellChildSpecialVaccineItem[];
+  vaccineReactionFamilyNote: string;
+  requiredScreenings: WellChildScreeningItem[];
+  highRiskGKD: boolean;
+  gkdHighRiskWarning: string | null;
+  hipUsgStatus: HipUsgStatusOption;
+  carryOverReminders: string[];
+  familyHipHealthPdfNote: string | null;
+  familySpecialVaccinesPdfNotes: string[];
+}
+
+export interface TemplateMergeResult {
+  primaryTemplateId: ClinicalTemplateId;
+  primaryTemplate: ClinicalTemplateDefinition;
+  secondaryTemplateId: ClinicalTemplateId | null;
+  secondaryTemplate: ClinicalTemplateDefinition | null;
+  manualOverrideActive: boolean;
+  scores: Record<ClinicalTemplateId, number>;
+  mergedRosFields: MergedTemplateField[];
+  mergedExamFields: MergedTemplateField[];
+  clinicalScore: TemplateClinicalScore;
+  templateRedFlags: string[];
+  wellChildExtras?: {
+    dVitaminiPlan: string;
+    demirProfilaksiPlan: string;
+    asiOzeti: string;
+    gelisimBasamaklari: string[];
+    whoPersentilOzeti: string;
+  };
+  wellChildProtocol?: WellChildProtocolResult;
+}
+
 export interface ClinicalPackageResult {
   state: EncounterState;
   quickGlance: QuickGlanceSummary;
   moduleA: ModuleAOutput;
   examTemplate: DynamicExamTemplate;
+  templateMerge?: TemplateMergeResult;
   receteA: PrescriptionDraftItem[];
   receteB: OtcDraftItem[];
   destekTedaviler: string[];

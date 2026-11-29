@@ -1,0 +1,573 @@
+{
+  "surum": "2026.11-TR-CLINICAL-TEMPLATES-v1",
+  "kaynak": "T.C. Sağlık Bakanlığı Pediatri İzlem Protokolleri, WHO, AAP, NICE, ESPGHAN, EAACI ve CDC 2022 Gelişim Rehberleri",
+  "son_dogrulama": "2026-11-29",
+  "sablonlar": [
+    {
+      "id": "urti",
+      "title": "Üst Solunum Yolu Enfeksiyonu (ÜSYE)",
+      "icd10Suggestion": {
+        "code": "J06.9",
+        "name": "Akut üst solunum yolu enfeksiyonu, tanımlanmamış (Ön Tanı)"
+      },
+      "triggerKeywords": [
+        "burun akıntısı",
+        "burun tıkanıklığı",
+        "hapşırık",
+        "boğaz ağrısı",
+        "nezle",
+        "soğuk algınlığı",
+        "üsye",
+        "geniz akıntısı",
+        "öksürük"
+      ],
+      "requiredROS": [
+        { "key": "fever_status", "label": "Ateş derecesi ve süresi", "quickFillOptions": ["Ateş yok (afebril)", "<38,5 °C hafif ateş", "≥39 °C yüksek ateş"] },
+        { "key": "respiratory_distress", "label": "Hızlı solunum / çekilme / hışıltı", "quickFillOptions": ["Solunum sıkıntısı yok", "Takipne/çekilme mevcut"] },
+        { "key": "oral_intake", "label": "Beslenme / sıvı alımı", "quickFillOptions": ["Oral alımı iyi", "İştahsız / azalmış"] },
+        { "key": "ear_pain", "label": "Kulak ağrısı / kulağını çekiştirme", "quickFillOptions": ["Yok", "Kulak ağrısı/huzursuzluk var"] }
+      ],
+      "examFields": [
+        { "key": "genel_durum", "label": "Genel Durum & Aktivite", "critical": true, "quickFillOptions": ["Genel durumu iyi, aktif", "Huzursuz, orta-iyi", "Letarjik / toksik görünüm"], "speechMatchKeywords": ["genel durumu", "aktif", "letarji"] },
+        { "key": "orofarenks_tonsil", "label": "Orofarenks ve Tonsiller", "critical": true, "quickFillOptions": ["Orofarenks hafif hiperemik, eksüda yok", "Tonsiller hipertrofik ve kriptik eksüdalı", "Orofarenks doğal"], "speechMatchKeywords": ["orofarenks", "tonsil", "boğaz", "hiperemik", "eksüda"] },
+        { "key": "otoskopi", "label": "Bilateral Otoskopi (TM)", "critical": true, "quickFillOptions": ["Bilateral TM doğal, ışık refleksi (+)", "Sağ TM hafif hiperemik, bombeleşme yok", "Sol TM hafif hiperemik, bombeleşme yok"], "speechMatchKeywords": ["otoskopi", "timpan", "kulak zarı", "otit", "otore"] },
+        { "key": "akciger_oskil", "label": "Solunum Sistemi Oskültasyonu", "critical": true, "quickFillOptions": ["Bilateral solunum sesleri doğal, ral/ronküs yok", "Üst hava yolu kaynaklı iletilen kaba sesler, ral yok", "Ekspiryum uzamış / sibilan ronküs (+)"], "speechMatchKeywords": ["akciğer", "solunum sesleri", "ral", "ronküs", "takipne", "retraksiyon"] },
+        { "key": "servikal_lap", "label": "Servikal Lenfadenopati & Ense Sertliği", "critical": false, "quickFillOptions": ["Patolojik LAP yok, ense serbest", "Bilateral milimetrik reaktif LAP, ense serbest"], "speechMatchKeywords": ["lenf", "lap", "ense"] }
+      ],
+      "redFlagRules": [
+        { "id": "URTI_RF_3M_FEVER", "condition": "<3 ay bebekte ≥38,0 °C ateş", "warningTr": "<3 ay bebekte ateş sepsis açısından kırmızı bayraktır; acil değerlendirme gerekir." },
+        { "id": "URTI_RF_DISPNE", "condition": "Takipne, interkostal çekilme, stridor veya siyanoz", "warningTr": "Alt solunum yolu tutulumu veya hava yolu obstrüksiyonu açısından acil değerlendirme gerekir." }
+      ],
+      "prescriptionAProtocol": {
+        "candidateDrugIds": ["parasetamol_receteli"],
+        "indicationCriteriaTr": "Komplike olmayan viral ÜSYE'de antibiyotik önerilmez (<2 yaş soğuk algınlığı/öksürük şurupları kesin engellidir); yalnızca ateş/ağrı varsa parasetamol değerlendirilir.",
+        "requiresAntibioticGate": false
+      },
+      "prescriptionBProtocol": {
+        "candidateOtcIds": ["otc_serum_fizyolojik", "otc_oda_nemlendirme_destegi", "otc_pastorize_bal"],
+        "supportiveNotesTr": [
+          "Beslenme ve uyku öncesi izotonik serum fizyolojik ile nazal lavaj",
+          "Oda neminin %45–55 aralığında tutulması ve sık oral sıvı desteği",
+          "Yalnızca ≥12 ay çocuklarda gece öksürüğü için pastörize bal (<12 ay botulizm riski nedeniyle kesin yasak)"
+        ]
+      },
+      "parentCareNotes": [
+        "Soğuk algınlığı çoğunlukla virüslere bağlıdır ve antibiyotik iyileşmeyi hızlandırmaz.",
+        "Burnu serum fizyolojik ile açık tutunuz, bol sıvı/anne sütü veriniz.",
+        "Hızlı nefes alma, göğüste çekilme, morarma, kulak akıntısı veya 3 günü aşan yüksek ateş olursa tekrar başvurunuz."
+      ],
+      "followUpPlanTr": "Ateş 48–72 saatten uzun sürerse veya semptomlar 10 günü aşarsa kontrol; solunum sıkıntısı gelişirse acil başvuru."
+    },
+    {
+      "id": "age",
+      "title": "Akut Gastroenterit (AGE)",
+      "icd10Suggestion": {
+        "code": "A09",
+        "name": "Enfeksiyöz kaynaklı olduğu tahmin edilen gastroenterit ve kolit (Ön Tanı)"
+      },
+      "triggerKeywords": [
+        "ishal",
+        "sulu dışkı",
+        "sulu kaka",
+        "mukuslu ishal",
+        "kanlı ishal",
+        "gastroenterit",
+        "kusma ve ishal",
+        "gaita"
+      ],
+      "requiredROS": [
+        { "key": "stool_character", "label": "Dışkı sıklığı ve kan/mukus varlığı", "quickFillOptions": ["Sulu, kan ve mukus yok", "Mukuslu dışkı (+)", "Kanlı dışkı (+)"] },
+        { "key": "vomiting", "label": "Kusma sıklığı / safralı kusma", "quickFillOptions": ["Kusma yok", "Aralıklı safrasız kusma", "Safralı (yeşil) kusma"] },
+        { "key": "urine_output", "label": "Son 24 saat ıslak bez / idrar çıkışı", "quickFillOptions": ["İdrar çıkışı doğal (≥6 bez)", "Hafif azalmış", ">6 saattir idrar yok"] },
+        { "key": "oral_intake", "label": "Anne sütü / sıvı alımı", "quickFillOptions": ["Emiyor / sıvı alıyor", "Oral alım azalmış", "Sıvı reddi"] }
+      ],
+      "examFields": [
+        { "key": "genel_durum", "label": "Genel Durum & Bilinç (CDS)", "critical": true, "quickFillOptions": ["Genel durumu iyi, aktif", "Huzursuz / orta-iyi", "Letarjik / uykuya meyilli"], "speechMatchKeywords": ["genel durumu", "aktif", "huzursuz", "letarji"] },
+        { "key": "hidrasyon_mukoza_goz", "label": "Hidrasyon (Fontanel, Mukoza, Gözyaşı, Göz Küresi)", "critical": true, "quickFillOptions": ["Fontanel doğal, mukoza ıslak, gözyaşı var", "Fontanel hafif çökük, mukoza kuru, gözyaşı azalmış", "Belirgin çökük göz/fontanel, çok kuru mukoza"], "speechMatchKeywords": ["fontanel", "bıngıldak", "mukoza", "ağız kuruluğu", "gözyaşı"] },
+        { "key": "turgor_kdz", "label": "Cilt Turgoru & Kapiller Dolum Zamanı (KDZ)", "critical": true, "quickFillOptions": ["Turgor doğal, KDZ <2 sn", "Turgor hafif azalmış, KDZ ~2 sn", "Hamur kıvamı turgor, KDZ >3 sn"], "speechMatchKeywords": ["turgor", "kapiller dolum", "kdz"] },
+        { "key": "batin_muayenesi", "label": "Batın Muayenesi (Distansiyon, Defans, Barsak Sesleri)", "critical": true, "quickFillOptions": ["Karın rahat, defans/rebound yok, barsak sesleri artmış", "Hafif meteorizm, hassasiyet yok", "Distansiyon / defans (+)"], "speechMatchKeywords": ["karın", "batın", "distansiyon", "defans", "barsak sesleri", "bağırsak sesleri"] },
+        { "key": "kulak_ek_odak", "label": "Kulak / Ek Enfeksiyon Odağı Muayenesi", "critical": false, "quickFillOptions": ["Bilateral TM doğal", "Sağ/Sol TM hiperemik (eşlik eden otit)"], "speechMatchKeywords": ["otoskopi", "otit", "kulak", "timpan"] },
+        { "key": "perianal_bolge", "label": "Perianal Cilt Muayenesi", "critical": false, "quickFillOptions": ["Perianal cilt doğal", "Perianal eritem / pişik mevcut"], "speechMatchKeywords": ["perianal", "pişik"] }
+      ],
+      "redFlagRules": [
+        { "id": "AGE_RF_BLOOD", "condition": "Kanlı dışkı veya gaitada bol lökosit + ateş", "warningTr": "İnvazif enterit / invajinasyon açısından dışkı kültürü ve hekim değerlendirmesi gerekir." },
+        { "id": "AGE_RF_BILIOUS", "condition": "Safralı kusma veya akut batın bulgusu", "warningTr": "Cerrahi obstrüksiyon/volvulus ekarte edilmelidir." },
+        { "id": "AGE_RF_SEVERE_DEHYD", "condition": "Ağır dehidratasyon / letarji / >6 saat anüri", "warningTr": "Acil parenteral/nazogastrik rehidratasyon değerlendirmesi gerekir." }
+      ],
+      "prescriptionAProtocol": {
+        "candidateDrugIds": ["azitromisin"],
+        "indicationCriteriaTr": "Rutin AGE'de antibiyotik ve antimotilite (loperamid) VERİLMEZ; yalnızca invazif bakteriyel enterit şüphesinde kültür alınarak ve hekim açık 'Evet' onayıyla değerlendirilir.",
+        "requiresAntibioticGate": true
+      },
+      "prescriptionBProtocol": {
+        "candidateOtcIds": ["otc_elementer_cinko", "otc_probiyotik_sboulardii_lgg", "otc_ors_hipoosmolar", "otc_bariyer_pisik_kremi"],
+        "supportiveNotesTr": [
+          "Her sulu dışkı sonrası 10 mL/kg hipoosmolar ORS",
+          "Elementel çinko (<6 ay 10 mg/gün, ≥6 ay 20 mg/gün × 10–14 gün)",
+          "Anne sütü ve yaşa uygun beslenmenin kesilmeden sürdürülmesi"
+        ]
+      },
+      "parentCareNotes": [
+        "Anne sütünü kesmeyiniz; her sulu kaka sonrasında önerilen miktarda ORS çözeltisini kaşıkla veriniz.",
+        "Doktorunuza danışmadan kesinlikle ishal durdurucu ilaç vermeyiniz.",
+        "Kanlı kaka, yeşil kusma, 6 saatten uzun idrar yapmama, gözyaşı yokluğu veya uykuya meyil olursa derhal başvurunuz."
+      ],
+      "followUpPlanTr": "24–48 saat içinde tartı ve hidrasyon kontrolü; kültür alındıysa sonuçla yeniden değerlendirme."
+    },
+    {
+      "id": "bronchiolitis",
+      "title": "Akut Bronşiolit (<2 Yaş)",
+      "icd10Suggestion": {
+        "code": "J21.9",
+        "name": "Akut bronşiolit, tanımlanmamış (Ön Tanı)"
+      },
+      "ageConstraintNote": "Tipik olarak <24 ay süt çocuklarında görülür; <3 ay, prematürite ve KKH ağır seyir risk faktörleridir.",
+      "triggerKeywords": [
+        "bronşiolit",
+        "hışıltı",
+        "wheezing",
+        "hırıltı",
+        "çekilme",
+        "retraksiyon",
+        "takipne",
+        "ekspiryum uzamış"
+      ],
+      "requiredROS": [
+        { "key": "apnea_cyanosis", "label": "Apne veya morarma (siyanoz) öyküsü", "quickFillOptions": ["Apne/morarma yok", "Apne veya morarma tarifleniyor (ACİL)"] },
+        { "key": "feeding_pct", "label": "Beslenme miktarı (her zamankinin %50'sinden az mı?)", "quickFillOptions": ["Normalin >%75'i kadar besleniyor", "Beslenme <%50 azalmış"] },
+        { "key": "prematurity_risk", "label": "Prematürite / kronik akciğer / KKH öyküsü", "quickFillOptions": ["Risk faktörü yok (miadında)", "Prematürite / risk faktörü (+)"] }
+      ],
+      "examFields": [
+        { "key": "spo2_ss", "label": "SpO2 (Oda Havası) & Dakika Solunum Sayısı", "critical": true, "quickFillOptions": ["SpO2 ≥%95, SS yaşa göre normal", "SpO2 %92–94, hafif takipne", "SpO2 <%92, belirgin takipne (Yatış/O2 kriteri)"], "speechMatchKeywords": ["spo2", "satürasyon", "solunum sayısı", "takipne"] },
+        { "key": "retraksiyon_yardimci_kas", "label": "Yardımcı Solunum Kası Kullanımı / Retraksiyon (Tal/Wang)", "critical": true, "quickFillOptions": ["Retraksiyon yok, burun kanadı solunumu yok", "Hafif subkostal/interkostal çekilme", "Suprasternal çekilme + burun kanadı solunumu + inleme"], "speechMatchKeywords": ["retraksiyon", "çekilme", "burun kanadı", "inleme"] },
+        { "key": "akciger_wheezing", "label": "Oskültasyon (Wheezing / İnce Raller / Hava Girişi)", "critical": true, "quickFillOptions": ["Ekspiryum sonu sibilan ronküs/wheezing, hava girişi iyi", "Yaygın inspiratuvar-ekspiratuvar wheezing ve krepitan raller", "Sessiz akciğer / hava girişi çok azalmış (KRİTİK)"], "speechMatchKeywords": ["wheezing", "hışıltı", "ronküs", "ral", "ekspiryum"] },
+        { "key": "genel_hidrasyon", "label": "Genel Durum & Hidrasyon", "critical": true, "quickFillOptions": ["Aktif, mukoza nemli, KDZ <2 sn", "Yorulma eğiliminde / hipoaktif"], "speechMatchKeywords": ["genel durumu", "mukoza", "kapiller dolum"] }
+      ],
+      "redFlagRules": [
+        { "id": "BRON_RF_HYPOXIA", "condition": "SpO2 <%92, apne, siyanoz, inleme veya beslenmenin <%50'ye düşmesi", "warningTr": "Orta-ağır bronşiolit / hipoksi: Acil gözlem ve hastaneye yatış açısından değerlendirilmelidir." },
+        { "id": "BRON_RF_YOUNG_INFANT", "condition": "<6–12 hafta bebek veya prematürite öyküsü", "warningTr": "Apne ve hızlı kötüleşme riski yüksektir; yakın hastane izlemi gerekir." }
+      ],
+      "prescriptionAProtocol": {
+        "candidateDrugIds": [],
+        "indicationCriteriaTr": "AAP/NICE rehberlerine göre akut bronşiolitte rutin salbutamol, sistemik kortikosteroid ve antibiyotik ÖNERİLMEZ; temel tedavi oksijenasyon, nazal açıklık ve hidrasyon desteğidir.",
+        "requiresAntibioticGate": false
+      },
+      "prescriptionBProtocol": {
+        "candidateOtcIds": ["otc_serum_fizyolojik", "otc_oda_nemlendirme_destegi"],
+        "supportiveNotesTr": [
+          "Beslenme ve uyku öncesi serum fizyolojik ile nazik yüzeyel burun temizliği",
+          "Azar azar ve sık beslenme ile solunum iş yükünün azaltılması",
+          "Sigara dumanı maruziyetinin kesin önlenmesi"
+        ]
+      },
+      "parentCareNotes": [
+        "Bebekler burundan nefes aldığı için emzirmeden önce burnunu serum fizyolojik ile açınız ve azar azar sık besleyiniz.",
+        "Kaburgalar arasında veya boyun çukurunda çekilme, hızlı nefes alma, morarma, nefes durması veya emmeme olursa derhal acile başvurunuz."
+      ],
+      "followUpPlanTr": "Hastalığın 3–5. günlerinde solunum bulguları zirve yapabileceğinden 24–48 saat içinde yakın kontrol."
+    },
+    {
+      "id": "aom",
+      "title": "Akut Otitis Media (AOM)",
+      "icd10Suggestion": {
+        "code": "H66.9",
+        "name": "Otitis media, tanımlanmamış (Ön Tanı)"
+      },
+      "triggerKeywords": [
+        "otit",
+        "orta kulak",
+        "kulak ağrısı",
+        "otalji",
+        "kulak akıntısı",
+        "otore",
+        "timpanik membran bombe",
+        "kulağını tutuyor"
+      ],
+      "requiredROS": [
+        { "key": "otalgia_severity", "label": "Kulak ağrısı şiddeti ve süresi (>48 saat mi?)", "quickFillOptions": ["Hafif ağrı (<48 saat)", "Şiddetli otalji / ağlama (>48 saat)"] },
+        { "key": "otorrhea", "label": "Dış kulak yolundan akıntı (otore)", "quickFillOptions": ["Otore yok", "Pürülan otore mevcut"] },
+        { "key": "fever_39", "label": "Son 48 saatte ≥39,0 °C ateş", "quickFillOptions": ["Ateş <39 °C veya yok", "Ateş ≥39,0 °C"] }
+      ],
+      "examFields": [
+        { "key": "sag_otoskopi", "label": "Sağ Kulak Otoskopi (TM Bombeleşme / Renk / Efzyon)", "critical": true, "quickFillOptions": ["Sağ TM doğal, sedefi, ışık refleksi (+)", "Sağ TM hiperemik ve orta-ileri bombe", "Sağ dış kulak yolunda pürülan otore"], "speechMatchKeywords": ["sağ kulak", "sağ otit", "sağ tm", "otore"] },
+        { "key": "sol_otoskopi", "label": "Sol Kulak Otoskopi (TM Bombeleşme / Renk / Efzyon)", "critical": true, "quickFillOptions": ["Sol TM doğal, sedefi, ışık refleksi (+)", "Sol TM hiperemik ve orta-ileri bombe", "Sol seröz görünüm / matlaşmış"], "speechMatchKeywords": ["sol kulak", "sol otit", "sol seröz", "sol tm"] },
+        { "key": "mastoid_duyarlilik", "label": "Postauriküler / Mastoid Bölge Muayenesi", "critical": true, "quickFillOptions": ["Mastoid hassasiyet/ödem yok, kepçe itilmesi yok", "Postauriküler kızarıklık/hassasiyet (+) (Mastoidit şüphesi!)"], "speechMatchKeywords": ["mastoid", "kulak arkası"] },
+        { "key": "orofarenks_burun", "label": "Orofarenks ve Nazal Pasaj", "critical": false, "quickFillOptions": ["Seröz nazal sekresyon, orofarenks hafif hiperemik", "Orofarenks doğal"], "speechMatchKeywords": ["orofarenks", "burun"] }
+      ],
+      "redFlagRules": [
+        { "id": "AOM_RF_MASTOID", "condition": "Kulak arkasında kızarıklık/şişlik, kulak kepçesinin öne-aşağı itilmesi veya fasiyal asimetri", "warningTr": "Akut mastoidit / intrakraniyal komplikasyon şüphesi: Acil KBB ve parenteral tedavi değerlendirmesi gerekir." }
+      ],
+      "prescriptionAProtocol": {
+        "candidateDrugIds": ["amoksisilin_klavulanat", "parasetamol_receteli"],
+        "indicationCriteriaTr": "<6 ay tüm AOM vakaları, otoreli AOM, <2 yaş bilateral AOM veya ağır tabloda (≥39 °C ateş / şiddetli otalji) antibiyotik endikedir; ≥2 yaş hafif tek taraflı otit 48–72 saat analjeziyle izlenebilir (son karar hekime aittir).",
+        "requiresAntibioticGate": true
+      },
+      "prescriptionBProtocol": {
+        "candidateOtcIds": ["otc_serum_fizyolojik", "otc_parasetamol_suspansiyon"],
+        "supportiveNotesTr": [
+          "Öncelikli ağrı kontrolü (parasetamol Reçete A ile mükerrer olmayacak şekilde tek koldan seçilir)",
+          "Nazal pasajın serum fizyolojik ile açık tutulması; kulağa yabancı damla/yağ damlatılmaması"
+        ]
+      },
+      "parentCareNotes": [
+        "Kulak ağrısı gece artabilir; hekiminizin önerdiği ağrı kesiciyi ölçekle veriniz.",
+        "Kulağa doktor önerisi dışında hiçbir damla veya bitkisel yağ damlatmayınız; kulak akıntısı varsa su kaçırmayınız.",
+        "Kulak arkasında şişlik/kızarıklık, 48–72 saatte düşmeyen ateş veya şiddetli baş ağrısı/kusma olursa derhal başvurunuz."
+      ],
+      "followUpPlanTr": "48–72 saat içinde ateş/ağrı gerilemezse yeniden otoskopik değerlendirme."
+    },
+    {
+      "id": "exanthem",
+      "title": "Döküntülü Hastalık (Ekzantem)",
+      "icd10Suggestion": {
+        "code": "B09",
+        "name": "Deri ve mukoza lezyonları ile karakterize viral enfeksiyon, tanımlanmamış (Ön Tanı)"
+      },
+      "triggerKeywords": [
+        "döküntü",
+        "ekzantem",
+        "makülopapüler",
+        "vezikül",
+        "kızamık",
+        "suçiçeği",
+        "altıncı hastalık",
+        "roseola",
+        "el ayak ağız"
+      ],
+      "requiredROS": [
+        { "key": "fever_rash_relation", "label": "Ateş ile döküntü zamansal ilişkisi", "quickFillOptions": ["Ateş düştükten sonra başladı (Roseola uyumlu)", "Ateşle eşzamanlı başladı", "Ateşsiz döküntü"] },
+        { "key": "vaccine_contact", "label": "KKK/Suçiçeği aşı durumu ve bulaş teması", "quickFillOptions": ["Aşıları yaşına uygun tam, temas yok", "Aşı eksik / döküntülü hasta teması var"] },
+        { "key": "new_drug_exposure", "label": "Son 2–3 haftada yeni ilaç/antibiyotik kullanımı", "quickFillOptions": ["Yeni ilaç öyküsü yok", "Yakın zamanlı antibiyotik/ilaç kullanımı (+)"] }
+      ],
+      "examFields": [
+        { "key": "diaskopi_solma", "label": "Diaskopi / Basmakla Solma Testi (KRİTİK)", "critical": true, "quickFillOptions": ["Basmakla soluyor (peteşi/purpura yok)", "Basmakla SOLMUYOR – peteşi/purpura (+) (ACİL!)"], "speechMatchKeywords": ["basmakla soluyor", "basmakla solan", "solmayan", "peteşi", "purpura"] },
+        { "key": "dokuntu_morfoloji", "label": "Döküntü Morfolojisi ve Dağılımı", "critical": true, "quickFillOptions": ["Gövdeden başlayan pembe makülopapüler döküntü", "Farklı evrelerde kaşıntılı veziküler lezyonlar", "El içi-ayak tabanı ve gluteal papüloveziküller"], "speechMatchKeywords": ["makülopapüler", "vezikül", "gövde", "yüz"] },
+        { "key": "mukoza_konjonktiva", "label": "Ağız Mukozası, Dudak, Dil ve Konjonktiva (Kawasaki/SJS Dışlama)", "critical": true, "quickFillOptions": ["Ağız mukozası ve konjonktiva doğal, bül/erozyon yok", "Posterior orofarenkste küçük vezikül/ülser (herpangina/EAA)", "Çatlak dudak, çilek dili ve non-pürülan konjonktivit (+)"], "speechMatchKeywords": ["mukoza", "ağız içi", "konjonktiva", "çilek dili"] },
+        { "key": "genel_lenf", "label": "Genel Durum & Lenfadenopati", "critical": false, "quickFillOptions": ["Genel durumu iyi, aktif", "Servikal/oksipital reaktif LAP (+)"], "speechMatchKeywords": ["genel durumu", "lap", "lenf"] }
+      ],
+      "redFlagRules": [
+        { "id": "EXAN_RF_PURPURA", "condition": "Basmakla solmayan döküntü (peteşi/purpura) + ateş", "warningTr": "Meningokoksemi / sepsis aksi kanıtlanana kadar tıbbi acildir!" },
+        { "id": "EXAN_RF_MUCOSAL_SJS", "condition": " ≥5 gün ateş + konjonktivit/çilek dili (Kawasaki) veya büllöz mukoza tutulumu (SJS/TEN)", "warningTr": "Acil hastane sevki ve uzman değerlendirmesi gerekir." }
+      ],
+      "prescriptionAProtocol": {
+        "candidateDrugIds": ["parasetamol_receteli"],
+        "indicationCriteriaTr": "Viral ekzantemlerde antibiyotik verilmez; ateş/ağrı için parasetamol seçilir (Suçiçeği/viral döküntüde Aspirin Reye sendromu, İbuprofen nekrotizan fasiit riski nedeniyle kaçınılır!).",
+        "requiresAntibioticGate": false
+      },
+      "prescriptionBProtocol": {
+        "candidateOtcIds": ["otc_hipoalerjenik_bariyer_nemlendirici", "otc_ilik_kompres_sivi_destegi"],
+        "supportiveNotesTr": [
+          "Tırnakların kısa kesilmesi, ılık duş ve parfümsüz yatıştırıcı nemlendirici",
+          "Gebe ve immünsüprese bireylerle temas izolasyonu"
+        ]
+      },
+      "parentCareNotes": [
+        "Çocuğunuzu serin tutunuz, pamuklu kıyafet giydiriniz ve kaşıyıp enfekte etmemesi için tırnaklarını kısa kesiniz.",
+        "Kesinlikle aspirin vermeyiniz.",
+        "Bardakla bastırınca solmayan mor-kırmızı lekeler, uykuya meyil, ağız/göz yaraları veya 5 günü aşan ateş olursa derhal acile başvurunuz."
+      ],
+      "followUpPlanTr": "Ateş >5 gün sürerse veya döküntü karakter değiştirirse kontrol; bulaştırıcılık dönemi boyunca kreş/okul izolasyonu."
+    },
+    {
+      "id": "urticaria",
+      "title": "Akut Ürtiker",
+      "icd10Suggestion": {
+        "code": "L50.9",
+        "name": "Ürtiker, tanımlanmamış (Ön Tanı)"
+      },
+      "triggerKeywords": [
+        "ürtiker",
+        "kurdeşen",
+        "kaşıntılı kabarıklık",
+        "kaşıntılı kabarıklıklar",
+        "plak",
+        "eritemli ödemli plak",
+        "basmakla solan kaşıntılı"
+      ],
+      "requiredROS": [
+        { "key": "anaphylaxis_screen", "label": "Anaflaksi / Anjiyoödem Sorgusu (Dudak/dil şişliği, ses kısıklığı, hışıltı, kusma)", "quickFillOptions": ["Dudak/dil şişliği yok, nefes darlığı/kusma yok", "Dudak/göz kapağı şişliği (anjiyoödem) var", "Nefes darlığı / ses kısıklığı / baş dönmesi (+) (ANAFLAKSİ ACİL!)"] },
+        { "key": "trigger_history", "label": "Tetikleyici (Besin, ilaç, enfeksiyon, böcek ısırığı)", "quickFillOptions": ["Belirgin yeni besin/ilaç yok (enfeksiyon ilişkili olabilir)", "Şüpheli besin/ilaç alımı sonrası başladı"] }
+      ],
+      "examFields": [
+        { "key": "havayolu_anjiyoodem", "label": "Hava Yolu, Uvula, Dudak/Dil Ödemi ve Solunum Sesleri (KRİTİK)", "critical": true, "quickFillOptions": ["Dudak/dil/uvula ödemi yok, stridor/wheezing yok, SpO2 doğal", "Periorbital/dudak anjiyoödemi (+), hava yolu açık", "Stridor / bronkospazm / hipotansiyon (+) (İM ADRENALİN ACİL!)"], "speechMatchKeywords": ["dudakta şişlik", "dudak", "dil", "ödem", "stridor", "wheezing"] },
+        { "key": "urtiker_lezyon", "label": "Deri Lezyonu (Basmakla Solan Plak, Yer Değiştirme, Ekimoz Yokluğu)", "critical": true, "quickFillOptions": ["Tüm vücutta basmakla solan, kaşıntılı eritemli-ödemli ürtikeryal plaklar", "Lokalize ürtikeryal plaklar, purpura/ekimoz yok"], "speechMatchKeywords": ["kabarıklık", "kaşıntılı", "basmakla solan", "ürtiker", "plak"] },
+        { "key": "eklem_batin", "label": "Eklem Şişliği / Batın Hassasiyeti (Ürtikeryal Vaskülit / IgAV Dışlama)", "critical": false, "quickFillOptions": ["Artrit/artralji yok, batın rahat", "Eklem ağrısı/şişliği eşlik ediyor"], "speechMatchKeywords": ["eklem", "karın"] }
+      ],
+      "redFlagRules": [
+        { "id": "URTI_ANAFLAKSI", "condition": "Deri bulgusuna solunum (stridor, hışıltı, öksürük), dolaşım (hipotansiyon/senkop) veya şiddetli GİS bulgusu eşlik etmesi", "warningTr": "ANAFLAKSİ KRİTERİ: Acil İM Adrenalin (0,01 mg/kg, maks 0,3–0,5 mg uyluk anterolateral) ve acil servis izlemi!" }
+      ],
+      "prescriptionAProtocol": {
+        "candidateDrugIds": ["setirizin_pediatrik"],
+        "indicationCriteriaTr": "Anaflaksi dışlanmış akut ürtikerde ilk seçenek sedasyon yapmayan 2. kuşak oral H1 antihistaminiktir (örn. Setirizin ≥6 ay, kg/yaş uyumlu dozda).",
+        "requiresAntibioticGate": false
+      },
+      "prescriptionBProtocol": {
+        "candidateOtcIds": ["otc_hipoalerjenik_bariyer_nemlendirici"],
+        "supportiveNotesTr": [
+          "Serin ortam, sıkı/yünlü kıyafetlerden kaçınma ve ılık suyla duş",
+          "Şüpheli tetikleyici besin/ilaçtan uzak durulması; NSAİİ (ibuprofen vb.) ürünlerden ürtikeri alevlendirebileceği için kaçınılması"
+        ]
+      },
+      "parentCareNotes": [
+        "Ürtiker plakları 24 saat içinde yer değiştirip birkaç gün boyunca çıkıp solabilir; antihistaminik ilacı hekiminizin belirttiği süre boyunca düzenli veriniz.",
+        "Dudak, dil veya yüz şişmesi, seste boğukluk, öksürük/nefes darlığı, tekrarlayan kusma veya baygınlık olursa saniye kaybetmeden 112 / Acil Servise başvurunuz."
+      ],
+      "followUpPlanTr": "Şüpheli besin/ilaç tetikleyicisi varsa çocuk alerji polikliniği yönlendirmesi; lezyonlar >24 saat aynı yerde morluk bırakarak kalırsa kontrol."
+    },
+    {
+      "id": "conjunctivitis",
+      "title": "Akut Konjonktivit",
+      "icd10Suggestion": {
+        "code": "H10.9",
+        "name": "Konjonktivit, tanımlanmamış (Ön Tanı)"
+      },
+      "triggerKeywords": [
+        "konjonktivit",
+        "gözde çapaklanma",
+        "göz kızarıklığı",
+        "göz akıntısı",
+        "çapak",
+        "pürülan göz"
+      ],
+      "requiredROS": [
+        { "key": "discharge_type", "label": "Akıntı niteliği (pürülan çapak / sulu / kaşıntılı)", "quickFillOptions": ["Sarı-yeşil yoğun çapaklanma (sabah kirpikler yapışık)", "Sulu-seröz akıntı, ÜSYE eşliği", "Bilateral şiddetli göz kaşıntısı (alerjik)"] },
+        { "key": "vision_pain", "label": "Fotofobi, şiddetli göz ağrısı veya travma/kontakt lens", "quickFillOptions": ["Fotofobi yok, travma yok", "Işığa bakamama / şiddetli ağrı (+) (ACİL GÖZ!)"] }
+      ],
+      "examFields": [
+        { "key": "konjonktiva_sekresyon", "label": "Bulber/Tarsal Konjonktiva ve Sekresyon", "critical": true, "quickFillOptions": ["Konjonktival hiperemi ve mukopürülan sekresyon (+)", "Hafif seröz hiperemi, pürülan akıntı yok"], "speechMatchKeywords": ["konjonktiva", "çapak", "kızarıklık", "pürülan"] },
+        { "key": "periorbital_hareket", "label": "Periorbital Dokular & Göz Hareketleri (Selülit Dışlama)", "critical": true, "quickFillOptions": ["Periorbital ödem/eritem yok, göz hareketleri her yöne serbest ve ağrısız", "Göz kapağında belirgin şişlik/eritem (+)"], "speechMatchKeywords": ["göz kapağı", "periorbital", "şişlik"] },
+        { "key": "kornea_pupil", "label": "Kornea Saydamlığı & Pupil Işık Refleksi", "critical": true, "quickFillOptions": ["Kornea saydam, direkt/indirekt ışık refleksi doğal", "Korneal bulanıklık / fotofobi (+) (ACİL SEVK)"], "speechMatchKeywords": ["kornea", "ışık refleksi", "fotofobi"] },
+        { "key": "otoskopi_eslik", "label": "Eşlik Eden Otoskopi (Konjonktivit-Otit Sendromu Kontrolü)", "critical": false, "quickFillOptions": ["Bilateral TM doğal", "İpsilateral/bilateral TM hiperemik-bombe (Konjonktivit-Otit sendromu!)"], "speechMatchKeywords": ["otit", "kulak", "timpan"] }
+      ],
+      "redFlagRules": [
+        { "id": "CONJ_RF_NEONATE", "condition": "<28 gün yenidoğanda konjonktivit (oftalmia neonatorum)", "warningTr": "Gonokok / Klamidya / HSV açısından ACİL hastane ve sistemik tedavi değerlendirmesi gerekir!" },
+        { "id": "CONJ_RF_CORNEA_CELLULITIS", "condition": "Fotofobi, korneal opasite, azalmış görme, ağrılı göz hareketi veya periorbital selülit", "warningTr": "Acil Göz Hastalıkları konsültasyonu ve sistemik değerlendirme gerekir." }
+      ],
+      "prescriptionAProtocol": {
+        "candidateDrugIds": ["fusidik_asit_oftalmik"],
+        "indicationCriteriaTr": "Pürülan bakteriyel konjonktivit düşünülüyorsa ve hekim 'Evet' onaylarsa topikal oftalmik antibiyotik (≥28 gün) değerlendirilir; viral konjonktivitte yalnızca steril izotonik temizlik yeterlidir.",
+        "requiresAntibioticGate": true
+      },
+      "prescriptionBProtocol": {
+        "candidateOtcIds": ["otc_steril_goz_temizleme"],
+        "supportiveNotesTr": [
+          "Her iki göz için ayrı steril gazlı bez ve izotonik %0,9 NaCl ile içten dışa mekanik temizlik",
+          "El yıkama ve havlu/yastık kılıfı ayrımı"
+        ]
+      },
+      "parentCareNotes": [
+        "Gözdeki çapağı silerken her iki göz için mutlaka ayrı steril gazlı bez kullanınız ve göz pınarından dışa doğru tek seferde siliniz.",
+        "Steroidli (kortizonlu) göz damlalarını doktor muayenesi olmadan kesinlikle kullanmayınız.",
+        "Göz çevresinde şişlik artışı, ışığa bakamama, bebeklik (<1 ay) dönemi akıntısı veya 3–4 günde düzelmeme olursa tekrar başvurunuz."
+      ],
+      "followUpPlanTr": "Topikal tedaviye rağmen 48–72 saatte gerileme olmazsa Göz Hastalıkları değerlendirmesi."
+    },
+    {
+      "id": "well_child",
+      "title": "Sağlam Bebek / Çocuk Takibi",
+      "icd10Suggestion": {
+        "code": "Z00.1",
+        "name": "Rutin çocuk sağlığı muayenesi (Sağlam Çocuk İzlemi)"
+      },
+      "triggerKeywords": [
+        "sağlam bebek",
+        "sağlam çocuk",
+        "rutin kontrol",
+        "rutin izlem",
+        "büyüme kontrolü",
+        "aşı kontrolü",
+        "aylık kontrol"
+      ],
+      "requiredROS": [
+        { "key": "nutrition_mode", "label": "Beslenme şekli (Anne sütü / ek gıda / formül)", "quickFillOptions": ["Yalnızca anne sütü", "Anne sütü + tamamlayıcı ek gıda", "Yaşa uygun aile sofrası"] },
+        { "key": "vitd_iron_use", "label": "Mevcut D vitamini ve Demir profilaksisi kullanımı", "quickFillOptions": ["D vitamini düzenli kullanıyor", "Henüz başlanmadı / düzensiz"] },
+        { "key": "sleep_stool_urine", "label": "Uyku düzeni, dışkılama ve işeme alışkanlığı", "quickFillOptions": ["Olağan, sorun yok", "Gaz/kabızlık veya uyku düzensizliği var"] }
+      ],
+      "examFields": [
+        { "key": "antropometri_persentil", "label": "Tartı, Boy, Baş Çevresi & WHO Persentil Değerlendirmesi", "critical": true, "quickFillOptions": ["Yaşa göre tartı, boy ve baş çevresi uyumlu persentil kanalında", "Persentil izlemi yakın takip gerektiriyor"], "speechMatchKeywords": ["kilo", "kg", "boy", "baş çevresi", "persentil"] },
+        { "key": "genel_fontanel_bas_boyun", "label": "Genel Görünüm, Ön Fontanel & Kırmızı Refleks / Göz İzlemi", "critical": true, "quickFillOptions": ["Aktif, ön fontanel yaşa uygun açık/doğal, bilateral kırmızı refleks (+)", "Genel durumu iyi, fontanel kapanmış (yaşa uygun)"], "speechMatchKeywords": ["genel durumu", "fontanel", "kırmızı refleks"] },
+        { "key": "kvs_femoral_nabiz", "label": "Kardiyovasküler Sistem & Femoral Nabızlar", "critical": true, "quickFillOptions": ["S1-S2 ritmik doğal, ek ses/üfürüm yok, bilateral femoral nabızlar (+/+)", "1–2/6 masum vasıflı sistolik üfürüm, femoral nabızlar (+)"], "speechMatchKeywords": ["kalp", "üfürüm", "femoral"] },
+        { "key": "solunum_batin", "label": "Solunum Sistemi ve Batın Muayenesi", "critical": false, "quickFillOptions": ["Solunum sesleri doğal, batın rahat, organomegali/kitle yok", "Umbilikal fıtık (redükte edilebilir)"], "speechMatchKeywords": ["solunum", "karın", "batın"] },
+        { "key": "ortolani_barlow", "label": "Ortolani / Barlow Manevrası", "critical": true, "quickFillOptions": ["Ortolani ve Barlow manevraları bilateral negatif (-/-)", "Ortolani/Barlow şüpheli klik (+) – Ortopedi/USG!"], "speechMatchKeywords": ["ortolani", "barlow"] },
+        { "key": "kalca_abduksiyon_simetrisi", "label": "Kalça Abduksiyon Simetrisi", "critical": true, "quickFillOptions": ["Kalça abduksiyonu tam ve simetrik, uyluk/gluteal pili asimetrisi yok", "Kalça abduksiyon kısıtlılığı / pili asimetrisi (+)"], "speechMatchKeywords": ["abduksiyon", "pili asimetrisi", "kalça simetri"] },
+        { "key": "kalca_usg_graf", "label": "Kalça USG Sonucu (Graf Tipi)", "critical": true, "quickFillOptions": ["USG İstendi (4-6. hafta)", "Graf Tip Ia/Ib (Normal)", "Graf Tip IIa (Kontrol USG)", "Patolojik / Ortopedi Sevki"], "speechMatchKeywords": ["kalça usg", "kalça ultrason", "graf tip"] },
+        { "key": "kalca_genital_noromotor", "label": "Dış Genital & Nöromotor Gelişim Muayenesi", "critical": true, "quickFillOptions": ["Dış genital doğal (testisler bilateral skrotumda), yaşa uygun kas tonusu ve refleksler", "Gelişim basamakları yakın izlem önerildi"], "speechMatchKeywords": ["genital", "testis", "baş kontrolü", "oturuyor"] }
+      ],
+      "redFlagRules": [
+        { "id": "WC_RF_GROWTH_DROP", "condition": "WHO persentil eğrisinde ≥2 ana kanal düşüşü veya <P3 / >P97", "warningTr": "Büyüme duraksaması / beslenme ve organik nedenler açısından ayrıntılı değerlendirme önerilir." },
+        { "id": "WC_RF_RED_REFLEX_FEMORAL", "condition": "Lökokori (kırmızı refleks kaybı), femoral nabız alınamaması veya gelişimsel gerileme", "warningTr": "İvedi pediatrik yan dal (Göz / Kardiyoloji / Nöroloji) sevki gerektirir." }
+      ],
+      "prescriptionAProtocol": {
+        "candidateDrugIds": [],
+        "indicationCriteriaTr": "D vitamini ve elementer demir profilaksisi dozları yalnızca doğrulanmış data/prophylaxis.json dosyasından hesaplanır (verified:false iken hesaplanmaz); 9–12. ayda hemogram + ferritin kontrolü planlanır.",
+        "requiresAntibioticGate": false
+      },
+      "prescriptionBProtocol": {
+        "candidateOtcIds": [],
+        "supportiveNotesTr": [
+          "D vitamini ve demir profilaksisi (doz ve süre doğrulanmış profilaksi veri dosyasından)",
+          "İlk 6 ay yalnızca anne sütü; 6. ayda uygun kıvamda tamamlayıcı beslenmeye geçiş",
+          "Ulusal GBP aşı takvimi ve CDC/SB gelişim basamakları izlemi"
+        ]
+      },
+      "parentCareNotes": [
+        "Hekiminizin önerdiği D vitamini ve demir damlalarını ölçeğine dikkat ederek düzenli veriniz.",
+        "Güvenli uyku (sırtüstü yatırma), ev içi kaza önleme ve yaşına uygun konuşma/oyun etkileşimini sürdürünüz."
+      ],
+      "followUpPlanTr": "T.C. Sağlık Bakanlığı Bebek/Çocuk İzlem Takvimine göre bir sonraki rutin izlem ve aşı randevusu."
+    },
+    {
+      "id": "tonsillopharyngitis",
+      "title": "Akut Tonsillofarenjit",
+      "icd10Suggestion": {
+        "code": "J03.9",
+        "name": "Akut tonsillit / tonsillofarenjit, tanımlanmamış (Ön Tanı)"
+      },
+      "triggerKeywords": [
+        "tonsillit",
+        "tonsillofarenjit",
+        "bademcik",
+        "boğaz ağrısı",
+        "yutma güçlüğü",
+        "eksüda",
+        "kriptik",
+        "strep"
+      ],
+      "requiredROS": [
+        { "key": "sore_throat_swallow", "label": "Boğaz ağrısı, yutma güçlüğü ve salya akması", "quickFillOptions": ["Boğaz ağrısı (+), oral sıvı alabiliyor, salya akması yok", "Şiddetli yutma güçlüğü / trismus / salya akması (+) (ACİL!)"] },
+        { "key": "cough_coryza_absent", "label": "Öksürük / burun akıntısı yokluğu (Centor/McIsaac kriteri)", "quickFillOptions": ["Öksürük ve burun akıntısı yok (GAS olasılığı artar)", "Öksürük ve burun akıntısı eşlik ediyor (viral lehine)"] },
+        { "key": "fever_status", "label": "Ateş (>38 °C) ve eşlik eden karın ağrısı/döküntü", "quickFillOptions": ["Ateş >38 °C (+), döküntü yok", "Ateş yok, genel durum iyi"] }
+      ],
+      "examFields": [
+        { "key": "orofarenks_tonsil", "label": "Orofarenks, Tonsil Hipertrofisi / Eksüda & Uvula", "critical": true, "quickFillOptions": ["Tonsiller hipertrofik, hiperemik ve kriptik eksüda (+), uvula orta hatta", "Orofarenks hiperemik, tonsiller doğal, eksüda yok"], "speechMatchKeywords": ["tonsil", "bademcik", "eksüda", "kript", "orofarenks", "uvula"] },
+        { "key": "servikal_lap", "label": "Ön Servikal Lenfadenopati (LAP)", "critical": false, "quickFillOptions": ["Bilateral ağrılı ön servikal LAP (+)", "Patolojik servikal LAP saptanmadı"], "speechMatchKeywords": ["lenfadenopati", "lap", "boyun bezesi"] },
+        { "key": "cilt_damak_kizil", "label": "Damak Peteşisi & Kızıl (Skarlatiniform) Döküntü Kontrolü", "critical": false, "quickFillOptions": ["Yumuşak damak peteşisi ve döküntü yok", "Zımpara kağıdı tarzı skarlatiniform döküntü (+)"], "speechMatchKeywords": ["damak", "peteşi", "kızıl", "döküntü"] },
+        { "key": "solunum_kulak", "label": "Solunum Sistemi ve Bilateral Otoskopi", "critical": false, "quickFillOptions": ["Akciğer sesleri doğal, bilateral timpanik membranlar doğal", "Eşlik eden otit bulgusu (+)"], "speechMatchKeywords": ["akciğer", "solunum", "kulak", "otoskopi"] }
+      ],
+      "redFlagRules": [
+        { "id": "TONS_RF_ABSCESS", "condition": "Trismus (ağzı açamama), uvula deviasyonu, boğuk 'sıcak patates' sesi veya salya akması", "warningTr": "Peritonsiller / retrofaringeal apse şüphesi — acil KBB değerlendirmesi gerekir!" },
+        { "id": "TONS_RF_DEHYDRATION", "condition": "Oral sıvı reddi, ağır dehidratasyon veya solunum sıkıntısı", "warningTr": "Acil parenteral hidrasyon ve klinik gözlem gerekir." }
+      ],
+      "prescriptionAProtocol": {
+        "candidateDrugIds": ["parasetamol_receteli", "amoksisilin_klavulanat"],
+        "indicationCriteriaTr": "A grubu beta-hemolitik streptokok (GAS) Hızlı Strep A veya boğaz kültürü ile doğrulanırsa hekim 'Evet' onayıyla beta-laktam antibiyotik; viral tonsillofarenjitte yalnızca semptomatik ağrı/ateş kontrolü.",
+        "requiresAntibioticGate": true
+      },
+      "prescriptionBProtocol": {
+        "candidateOtcIds": ["otc_ilik_kompres_sivi_destegi"],
+        "supportiveNotesTr": [
+          "Ilık, yumuşak gıdalar ve sık sıvı alımı ile boğaz konforunu sağlama",
+          "Büyük çocuklarda ılık tuzlu su gargarası ve oda nemlendirme"
+        ]
+      },
+      "parentCareNotes": [
+        "Antibiyotik başlandıysa (GAS pozitifliğinde) şikayetler 2–3 günde düzelse bile akut romatizmal ateşten korunmak için hekimin önerdiği tam süreye uyunuz.",
+        "Yutma güçlüğü artarsa, ağız açmada zorluk, salya akması veya sıvı alamama gelişirse acilen başvurunuz."
+      ],
+      "followUpPlanTr": "48–72 saat içinde ateş ve boğaz ağrısında gerileme olmazsa yeniden klinik değerlendirme."
+    },
+    {
+      "id": "uti",
+      "title": "İdrar Yolu Enfeksiyonu (İYE)",
+      "icd10Suggestion": {
+        "code": "N39.0",
+        "name": "İdrar yolu enfeksiyonu, yeri tanımlanmamış (Ön Tanı)"
+      },
+      "triggerKeywords": [
+        "idrar yolu",
+        "iye",
+        "idrar yaparken yanma",
+        "dizüri",
+        "sık idrar",
+        "kötü kokulu idrar",
+        "pollaküri",
+        "piyelonefrit",
+        "sistit"
+      ],
+      "requiredROS": [
+        { "key": "urinary_symptoms", "label": "İdrar yaparken yanma (dizüri), sık idrar veya idrar kaçırma", "quickFillOptions": ["Dizüri ve sık idrara çıkma (+)", "Açıklanamayan ateş, spesifik idrar yakınması yok (<2 yaş)"] },
+        { "key": "fever_flank_pain", "label": "Yüksek ateş (>38,5 °C), üşüme-titreme, kusma veya yan/bel ağrısı (Piyelonefrit)", "quickFillOptions": ["Ateş ve yan ağrısı yok (alt İYE / sistit lehine)", "Yüksek ateş ve yan ağrısı/kusma (+) (ÜST İYE / PİYELONEFRİT RİSKİ!)"] },
+        { "key": "constipation_history", "label": "Kabızlık, önceki İYE veya üriner anomali/VUR öyküsü", "quickFillOptions": ["İlk atak, kabızlık ve bilinen anomali yok", "Tekrarlayan İYE / kabızlık öyküsü (+)"] }
+      ],
+      "examFields": [
+        { "key": "batin_suprapubik", "label": "Batın ve Suprapubik Hassasiyet", "critical": true, "quickFillOptions": ["Batın rahat, suprapubik hafif hassasiyet (+), defans/rebound yok", "Batın rahat, suprapubik hassasiyet yok, HSM yok"], "speechMatchKeywords": ["suprapubik", "karın", "batın", "hassasiyet"] },
+        { "key": "kvah_bel", "label": "Kostovertebral Açı Hassasiyeti (KVAH)", "critical": true, "quickFillOptions": ["Bilateral KVAH negatif (-/-)", "Sağ/Sol KVAH pozitif (+) (Piyelonefrit şüphesi!)"], "speechMatchKeywords": ["kvah", "kostovertebral", "yan ağrısı", "bel ağrısı"] },
+        { "key": "genital_muayene", "label": "Dış Genital Muayene (Fimozis / Labial Sineşi / Vulvovajinit Dışlama)", "critical": false, "quickFillOptions": ["Dış genital doğal, vulvovajinit/balanit/fimozis yok", "Lokal irritasyon / vulvovajinit bulgusu (+)"], "speechMatchKeywords": ["genital", "fimozis", "vulvovajinit", "pişik"] },
+        { "key": "hidrasyon_genel", "label": "Genel Durum, Hidrasyon ve Vital Stabilite", "critical": true, "quickFillOptions": ["Genel durumu iyi, hidrate, toksik görünüm yok", "Toksik görünüm / kusma / oral alım yetersiz (YATIŞ!)"], "speechMatchKeywords": ["genel durumu", "hidrasyon", "toksik", "kusma"] }
+      ],
+      "redFlagRules": [
+        { "id": "UTI_RF_INFANT_SEPSIS", "condition": "<3 ay bebekte ateşli İYE şüphesi veya toksik görünüm / ürosepsis", "warningTr": "Acil hastane yatışı, kan/idrar kültürü ve parenteral antibiyotik gerekir!" },
+        { "id": "UTI_RF_PYELONEPHRITIS", "condition": "Yüksek ateş, KVAH (+), tekrarlayan kusma veya oral alım bozukluğu", "warningTr": "Akut piyelonefrit açısından yakın izlem / parenteral tedavi değerlendirmesi gerekir." }
+      ],
+      "prescriptionAProtocol": {
+        "candidateDrugIds": ["sefiksim", "tmp_smx", "parasetamol_receteli"],
+        "indicationCriteriaTr": "Antibiyotik öncesi mutlaka uygun yöntemle (orta akım / kateter) idrar kültürü alınır; TİT lökosit esteraz/nitrit pozitifliğinde hekim 'Evet' onayıyla yaşa uygun ampirik tedavi başlanıp kültür sonucuna göre daraltılır.",
+        "requiresAntibioticGate": true
+      },
+      "prescriptionBProtocol": {
+        "candidateOtcIds": ["otc_ilik_kompres_sivi_destegi"],
+        "supportiveNotesTr": [
+          "Gün boyu bol su tüketimi ve idrar tutmama alışkanlığının desteklenmesi",
+          "Önden arkaya doğru genital temizlik ve eşlik eden kabızlığın tedavisi"
+        ]
+      },
+      "parentCareNotes": [
+        "Antibiyotik başlanmadan önce mutlaka laboratuvarda idrar kültürü örneği veriniz ve kültür sonucu çıktığında hekiminize gösteriniz.",
+        "Çocuğun gün içinde bol su içmesini ve idrarını bekletmeden tuvalete gitmesini sağlayınız.",
+        "Yüksek ateş, titreme, yan/bel ağrısı veya kusma gelişirse beklemeden başvurunuz."
+      ],
+      "followUpPlanTr": "48 saat içinde ateş/yakınma yanıtı ve idrar kültürü/antibiyogram sonucu ile kontrol; ilk ateşli İYE'de üriner sistem USG planı."
+    },
+    {
+      "id": "croup",
+      "title": "Akut Laringotrakeobronşit (Krup)",
+      "icd10Suggestion": {
+        "code": "J05.0",
+        "name": "Akut obstrüktif larenjit (Krup) (Ön Tanı)"
+      },
+      "triggerKeywords": [
+        "krup",
+        "havlar tarzda",
+        "havlayan öksürük",
+        "stridor",
+        "ses kısıklığı",
+        "larenjit",
+        "laringotrakeobronşit"
+      ],
+      "ageConstraintNote": "Tipik olarak 6 ay – 5 yaş arasında görülür; <6 ay veya toksik/salya akan çocukta epiglottit/yabancı cisim dışlanmalıdır.",
+      "requiredROS": [
+        { "key": "stridor_at_rest", "label": "İstirahat halinde stridor (nefes alırken ötme sesi)", "quickFillOptions": ["Yalnızca ağlarken hafif stridor, istirahatte stridor yok (Hafif Krup)", "İstirahatte duyulan stridor (+) (Orta–Ağır Krup!)"] },
+        { "key": "epiglottitis_screen", "label": "Salya akması, yutamama, tripod pozisyonu veya yabancı cisim şüphesi", "quickFillOptions": ["Salya akması yok, yutabiliyor, aşıları tam", "Salya akması / yutamama / toksik görünüm (+) (ACİL HAVA YOLU!)"] },
+        { "key": "barking_hoarseness", "label": "Havlar tarzda öksürük ve ses kısıklığı başlangıcı", "quickFillOptions": ["Gece ani başlayan havlar tarzda öksürük ve ses kısıklığı", "ÜSYE sonrası gelişen kaba öksürük"] }
+      ],
+      "examFields": [
+        { "key": "stridor_westley", "label": "İnspiratuar Stridor ve Ses Niteliği (Westley Kriteri)", "critical": true, "quickFillOptions": ["İstirahatte stridor yok, yalnızca efor/ağlama ile hafif stridor", "İstirahatte belirgin inspiratuar stridor (+)"], "speechMatchKeywords": ["stridor", "ses kısıklığı", "havlar", "ötme"] },
+        { "key": "solunum_cekilme", "label": "Suprasternal / İnterkostal Çekilme & Hava Girişi", "critical": true, "quickFillOptions": ["Çekilme yok, bilateral hava girişi doğal", "Suprasternal / interkostal çekilme (+)"], "speechMatchKeywords": ["çekilme", "retraksiyon", "hava girişi", "takipne"] },
+        { "key": "spo2_bilinc", "label": "SpO2, Siyanoz ve Bilinç / Ajitasyon", "critical": true, "quickFillOptions": ["Bilinç açık, sakin, siyanoz yok, SpO2 ≥%95", "Ajitasyon / letarji / siyanoz (+) (ACİL MÜDAHALE!)"], "speechMatchKeywords": ["spo2", "satürasyon", "siyanoz", "morarma", "ajitasyon"] },
+        { "key": "orofarenks_not", "label": "Üst Hava Yolu Gözlemi (Ajite Etmeden)", "critical": false, "quickFillOptions": ["Çocuk ajite edilmeden dıştan değerlendirildi, salya akması yok (abeslangla zorlanmadı)", "Dıştan değerlendirmede boğaz doğal"], "speechMatchKeywords": ["salya", "epiglottit", "boğaz", "orofarenks"] }
+      ],
+      "redFlagRules": [
+        { "id": "CROUP_RF_REST_STRIDOR", "condition": "İstirahatte stridor, belirgin suprasternal çekilme, siyanoz veya SpO2 <%92", "warningTr": "Orta-Ağır Krup: Sistemik steroid (deksametazon) + gerekirse nebülize adrenalin ve acil gözlem gerekir!" },
+        { "id": "CROUP_RF_EPIGLOTTITIS", "condition": "Salya akması, yüksek ateş, yutamama, tripod pozisyonu veya ani boğulma (yabancı cisim)", "warningTr": "Epiglottit / yabancı cisim aspirasyonu açısından çocuğu ajite etmeden ACİL hava yolu güvenliği sağlanmalıdır!" }
+      ],
+      "prescriptionAProtocol": {
+        "candidateDrugIds": ["parasetamol_receteli"],
+        "indicationCriteriaTr": "Krup tedavisinin temel taşı tek doz sistemik kortikosteroid (deksametazon) ve ağır vakada nebülize adrenalindir (hastane/poliklinik hekim uygulaması); antibiyotik endikasyonu yoktur.",
+        "requiresAntibioticGate": false
+      },
+      "prescriptionBProtocol": {
+        "candidateOtcIds": ["otc_serum_fizyolojik", "otc_oda_nemlendirme_destegi"],
+        "supportiveNotesTr": [
+          "Çocuğu sakinleştirme ve kucakta dik pozisyonda tutma (ağlama hava yolu ödemini artırır)",
+          "Serin gece havası / soğuk buhar ve sık ılık sıvı desteği"
+        ]
+      },
+      "parentCareNotes": [
+        "Çocuğunuzu sakinleştirip kucağınızda dik pozisyonda tutunuz; ağlamak ve telaşlanmak nefes borusundaki daralmayı artırabilir.",
+        "Banyoda serin buhar veya balkonda/pencere önünde giydirilmiş halde serin hava solutmak kısa süreli rahatlama sağlayabilir.",
+        "Dinlenirken nefes alırken ötme sesi (stridor), göğüste/boyunda çekilme, salya akması, morarma veya uykuya meyil olursa DERHAL acile başvurunuz."
+      ],
+      "followUpPlanTr": "Gece bulguları tipik olarak 2–3 gün sürebilir; istirahat stridoru gelişirse derhal acil, düzelme olmazsa 48 saatte poliklinik kontrolü."
+    }
+  ]
+}

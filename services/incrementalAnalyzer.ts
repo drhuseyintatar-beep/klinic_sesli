@@ -1,6 +1,10 @@
 import { normalizeClinicalTranscript } from '../shared/piiMasker';
 import { EncounterState, PatientFormInput } from '../shared/types';
-import { resolveWeightAndAge } from '../utils/weightAgeResolver';
+import {
+  parseHeadCircumferenceCmFromTranscript,
+  parseLengthCmFromTranscript,
+  resolveWeightAndAge,
+} from '../utils/weightAgeResolver';
 
 export function createInitialEncounterState(
   form: PatientFormInput = {},
@@ -59,6 +63,15 @@ export function ingestTranscriptChunk(
     preferredConflictSource: options?.preferredConflictSource,
     doctorManualWeightKg: options?.doctorManualWeightKg,
   });
+
+  // Boy (cm) ve baş çevresi (cm) dikteden gelirse form alanına senkronize et
+  const parsedBoyCm = parseLengthCmFromTranscript(normalizedText);
+  const parsedBasCevresiCm = parseHeadCircumferenceCmFromTranscript(normalizedText);
+  const enrichedForm: PatientFormInput = {
+    ...prevState.form,
+    boyCm: prevState.form.boyCm ?? parsedBoyCm ?? undefined,
+    basCevresiCm: prevState.form.basCevresiCm ?? parsedBasCevresiCm ?? undefined,
+  };
 
   // Süre çıkarımı ("3 gündür", "2 saattir", "5 gündür devam eden")
   let extractedDuration = prevState.form.sikayetSuresi ?? 'Belirtilmedi';
@@ -141,20 +154,42 @@ export function ingestTranscriptChunk(
   // Dökümde açıkça geçen muayene bulguları
   const examFindings: Record<string, string> = { ...prevState.extractedExamFindings };
   if (lower.includes('genel durumu iyi')) {
-    examFindings.aktivite = 'Genel durumu iyi (dökümden)';
+    examFindings.aktivite = 'Genel durumu iyi, aktif';
+  } else if (lower.includes('genel durumu orta')) {
+    examFindings.aktivite = 'Genel durumu orta-iyi';
   }
   if (lower.includes('letarjik') || lower.includes('uykuya meyilli')) {
-    examFindings.aktivite = 'Letarjik / uykuya meyilli (dökümden)';
+    examFindings.aktivite = 'Letarjik / uykuya meyilli';
   }
   if (lower.includes('ağız kuruluğu') || lower.includes('mukoza kuru')) {
-    examFindings.mukoza = 'Kuru mukoza (dökümden)';
+    examFindings.mukoza = 'mukoza kuru';
   }
   if (lower.includes('fontanel çökük') || lower.includes('bıngıldak çökük')) {
-    examFindings.fontanel = 'Çökük fontanel (dökümden)';
+    examFindings.fontanel = 'ön fontanel çökük';
+  }
+  if (lower.includes('otore') || lower.includes('kulak akıntısı')) {
+    examFindings.otoskopi = 'dış kulak yolunda otore/akıntı ve hiperemi mevcut';
+  } else if (lower.includes('sol seröz otit') || lower.includes('sol otit')) {
+    examFindings.otoskopi = 'sol seröz otit öyküsü, timpanik membranda hafif hiperemi var';
+  } else if (lower.includes('sağ seröz otit') || lower.includes('sağ otit')) {
+    examFindings.otoskopi = 'sağ otit öyküsü, timpanik membranda hafif hiperemi var';
+  }
+  if (lower.includes('takipne') || lower.includes('retraksiyon')) {
+    const respParts: string[] = [];
+    if (lower.includes('takipne')) respParts.push('takipne mevcut');
+    if (lower.includes('retraksiyon')) respParts.push('subkostal/interkostal retraksiyon var');
+    examFindings.solunum = respParts.join(', ');
+  }
+  const kdzMatch = lower.match(/kapiller\s+dolum(?:\s+zamanı)?\s*[:=-]?\s*([<>]?\s*\d+(?:[.,]\d+)?\s*(?:sn|saniye))/);
+  if (kdzMatch) {
+    examFindings.kdz = kdzMatch[1].replace(/\s+/g, ' ').trim();
+  }
+  if (lower.includes('pişik') || lower.includes('perianal eritem')) {
+    examFindings.perianal_cilt = 'perianal eritem / pişik mevcut';
   }
   const atesDegMatch = lower.match(/ateş(?:i)?\s*(\d{2}(?:[.,]\d)?)\s*(?:derece|°c)?/);
   if (atesDegMatch) {
-    examFindings.ates = `${atesDegMatch[1]} °C (dökümden)`;
+    examFindings.ates = `${atesDegMatch[1]} °C`;
   }
 
   const hasOtitisHistory =
@@ -201,6 +236,7 @@ export function ingestTranscriptChunk(
     rawTranscript: combinedRaw,
     normalizedTranscript: normalizedText,
     normalizations,
+    form: enrichedForm,
     weightAge,
     extractedSymptoms: Array.from(symptoms),
     extractedDuration,

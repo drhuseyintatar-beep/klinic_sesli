@@ -120,7 +120,7 @@ export function parseVoiceEditCommand(
   if (atesMatch) {
     const val = `${atesMatch[1].replace('.', ',')} °C`;
     const prevFm = pkg.documents.fizik_muayene.content;
-    const nextFm = `${prevFm}\nSes Komutu Güncellemesi – Vücut Sıcaklığı (Ateş): ${val} [F]`;
+    const nextFm = `${prevFm}\nSes Komutu Güncellemesi – Vücut Sıcaklığı (Ateş): ${val}`;
     return {
       rawMaskedCommand: maskedText,
       belge: 'fizik_muayene',
@@ -142,7 +142,7 @@ export function parseVoiceEditCommand(
   if (anamnezAddMatch) {
     const addition = anamnezAddMatch[1].trim();
     const prev = pkg.documents.anamnez.content;
-    const next = `${prev}\nEk Anamnez Notu: ${addition} [F]`;
+    const next = `${prev}\nEk Anamnez Notu: ${addition}`;
     return {
       rawMaskedCommand: maskedText,
       belge: 'anamnez',
@@ -163,7 +163,7 @@ export function parseVoiceEditCommand(
   if (taniAddMatch) {
     const newDiagName = taniAddMatch[1].trim();
     const prev = pkg.documents.on_tani.content;
-    const next = `${prev}\nHekim Ek Ön Tanısı: ${newDiagName} (Ön Tanı) [F]`;
+    const next = `${prev}\nHekim Ek Ön Tanısı: ${newDiagName} (Ön Tanı)`;
     return {
       rawMaskedCommand: maskedText,
       belge: 'on_tani',
