@@ -767,14 +767,23 @@ export const App: React.FC = () => {
             <TemplateSelectorBar
               templateMerge={pkg.templateMerge}
               onSelectTemplate={async (tplId) => {
+                const preservedForm: PatientFormInput = {
+                  ...pkg.state.form,
+                  ...(pkg.state.weightAge.kiloKg !== null &&
+                  pkg.state.weightAge.kiloKaynagi !== 'TAHMİNİ (WHO P50)'
+                    ? { kiloKg: pkg.state.weightAge.kiloKg }
+                    : {}),
+                };
                 const refreshed = await generateClinicalPackageParallel({
                   transcript: pkg.state.rawTranscript,
-                  form: pkg.state.form,
+                  form: preservedForm,
                   manualTemplateOverride: tplId,
                   doctorTemplateQuickFills: templateQuickFills,
+                  wellChildMilestoneMarks: wellChildMarks,
                 });
                 setPkg(refreshed);
-                showToast(`"${refreshed.templateMerge?.primaryTemplate.title}" şablonuna geçildi.`);
+                setQuickGlancePreview(refreshed.quickGlance);
+                showToast(`"${refreshed.templateMerge?.primaryTemplate.title}" şablonu mevcut hasta verileriyle birleştirildi.`);
               }}
             />
           )}
@@ -893,7 +902,14 @@ export const App: React.FC = () => {
                   <>
                     <div className="quick-glance-cell">
                       <h4>Ön Tanılar</h4>
-                      <div>{g.onTanilar.join(' • ')}</div>
+                      <ul
+                        style={{ margin: 0, paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 4 }}
+                        data-testid="quick-glance-diagnoses-list"
+                      >
+                        {g.onTanilar.map((diag, i) => (
+                          <li key={i}>{diag}</li>
+                        ))}
+                      </ul>
                     </div>
                     <div className="quick-glance-cell">
                       <h4>Anamnez Özeti</h4>

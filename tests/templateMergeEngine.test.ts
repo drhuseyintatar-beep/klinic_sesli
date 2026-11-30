@@ -205,5 +205,33 @@ describe('8 Pediatrik Klinik Şablon ve Sesli Veri Birleştirme Motoru (template
     expect(croup.templateMerge?.primaryTemplateId).toBe('croup');
     expect(croup.templateMerge?.clinicalScore.name).toContain('Westley');
     expect(croup.examTemplate.onerilenTetkikler.some((l) => l.ad.includes('SpO2'))).toBe(true);
+
+    // Her muayenede sesli verilerle uyumlu en az 2 ön tanı üretilmeli
+    expect(tons.moduleA.on_tanilar.length).toBeGreaterThanOrEqual(2);
+    expect(uti.moduleA.on_tanilar.length).toBeGreaterThanOrEqual(2);
+    expect(croup.moduleA.on_tanilar.length).toBeGreaterThanOrEqual(2);
+
+    const urti = await generateClinicalPackageParallel({
+      transcript: '10 yaşında, 24 kg, 5 gündür ateş ve burun akıntısı var.',
+    });
+    expect(urti.moduleA.on_tanilar.length).toBeGreaterThanOrEqual(2);
+    expect(urti.moduleA.hasta_ozeti.ana_sikayet).toContain('Burun akıntısı');
+
+    const wc = await generateClinicalPackageParallel({
+      transcript: '6 aylık sağlam bebek kontrolü, 8 kg, anne sütü alıyor.',
+    });
+    expect(wc.moduleA.on_tanilar.length).toBeGreaterThanOrEqual(2);
+
+    // Manuel şablon geçişinde mevcut hasta verisi + seçilen şablon verileri Hızlı Bakış kutusunda tam birleşmeli
+    const switchedToUti = await generateClinicalPackageParallel({
+      transcript: '4 yaşında kız çocuk, 16 kg, 3 gündür ateş var.',
+      manualTemplateOverride: 'uti',
+    });
+    expect(switchedToUti.templateMerge?.primaryTemplateId).toBe('uti');
+    expect(switchedToUti.quickGlance.onTanilar.length).toBeGreaterThanOrEqual(2);
+    expect(switchedToUti.quickGlance.anamnezOzeti).toContain('İdrar Yolu Enfeksiyonu');
+    expect(switchedToUti.quickGlance.anamnezOzeti).toContain('16 kg');
+    expect(switchedToUti.quickGlance.muayeneBulgulari).toContain('KVAH');
+    expect(switchedToUti.quickGlance.istenecekTetkikler.join(' ')).toContain('İdrar Kültürü');
   });
 });

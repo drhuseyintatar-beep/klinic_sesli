@@ -107,6 +107,40 @@ export function ingestTranscriptChunk(
   if (lower.includes('otit') || lower.includes('kulak enfeksiyonu') || lower.includes('orta kulak')) {
     symptoms.add('Akut otitis media öyküsü');
   }
+  if (lower.includes('kulak ağrısı') || lower.includes('kulağını tutuyor') || lower.includes('otore') || lower.includes('kulak akıntısı')) {
+    symptoms.add('Kulak ağrısı / akıntısı');
+  }
+  if (lower.includes('burun akıntısı') || lower.includes('burun tıkanıklığı') || lower.includes('nezle') || lower.includes('hapşırık')) {
+    symptoms.add('Burun akıntısı / tıkanıklığı');
+  }
+  if (lower.includes('havlar tarzda') || lower.includes('havlayan öksürük') || lower.includes('stridor') || lower.includes('ses kısıklığı')) {
+    symptoms.add('Havlar tarzda öksürük / stridor / ses kısıklığı');
+  } else if (lower.includes('öksürük') || lower.includes('öksürüyor') || lower.includes('öksürüğü')) {
+    symptoms.add('Öksürük');
+  }
+  if (lower.includes('boğaz ağrısı') || lower.includes('yutma güçlüğü') || lower.includes('bademcik') || lower.includes('eksüda')) {
+    symptoms.add('Boğaz ağrısı / tonsillofarenjit yakınması');
+  }
+  if (lower.includes('hışıltı') || lower.includes('wheezing') || lower.includes('nefes darlığı') || lower.includes('çekilme') || lower.includes('retraksiyon')) {
+    symptoms.add('Hışıltı / solunum sıkıntısı');
+  }
+  if (lower.includes('ürtiker') || lower.includes('kurdeşen') || (lower.includes('kaşıntılı') && (lower.includes('kabarıklık') || lower.includes('plak')))) {
+    symptoms.add('Kaşıntılı ürtikeryal kabarıklıklar');
+  } else if (lower.includes('döküntü') || lower.includes('makülopapüler')) {
+    symptoms.add('Cilt döküntüsü');
+  }
+  if (lower.includes('çapak') || lower.includes('göz akıntısı') || lower.includes('gözde kızarıklık') || lower.includes('konjonktivit')) {
+    symptoms.add('Gözde kızarıklık / çapaklanma');
+  }
+  if (lower.includes('idrar yaparken yanma') || lower.includes('dizüri') || lower.includes('sık idrar') || lower.includes('kötü kokulu idrar')) {
+    symptoms.add('Dizüri / sık idrara çıkma');
+  }
+  if (lower.includes('karın ağrısı')) {
+    symptoms.add('Karın ağrısı');
+  }
+  if (lower.includes('sağlam bebek') || lower.includes('sağlam çocuk') || lower.includes('rutin kontrol') || lower.includes('rutin izlem') || lower.includes('aylık kontrol')) {
+    symptoms.add('Sağlam bebek / rutin çocuk izlemi');
+  }
   if (prevState.form.anaSikayet) {
     symptoms.add(prevState.form.anaSikayet);
   }

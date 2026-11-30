@@ -128,10 +128,14 @@ function buildDeterministicModuleA(
   const hadCeftriaxone = state.extractedPriorMeds.some((m) =>
     m.toLowerCase().includes('seftriakson')
   );
+  const manualNonAgeOverride = Boolean(
+    templateMerge?.manualOverrideActive && templateMerge.primaryTemplateId !== 'age'
+  );
   const hasDiarrhea =
-    state.hasMucoidStool ||
-    state.hasBloodyStool ||
-    state.extractedSymptoms.some((s) => s.toLowerCase().includes('ishal'));
+    !manualNonAgeOverride &&
+    (state.hasMucoidStool ||
+      state.hasBloodyStool ||
+      state.extractedSymptoms.some((s) => s.toLowerCase().includes('ishal')));
 
   if (hasDiarrhea && (state.hasStoolLeukocytes || state.hasBloodyStool)) {
     onTanilar.push({
@@ -257,7 +261,7 @@ function buildDeterministicModuleA(
     });
   }
 
-  if (state.hasOtitisHistory) {
+  if (!manualNonAgeOverride && state.hasOtitisHistory) {
     onTanilar.push({
       id: 'diag_aom_izlem',
       ad: 'Akut Otitis Media (Tedavi Altında İzlem – Ön Tanı)',
@@ -281,22 +285,28 @@ function buildDeterministicModuleA(
     });
   }
 
+  // Aktif şablon ve sesli verilere göre birincil + en az bir tamamlayıcı ayırıcı ön tanı (toplam ≥2 ön tanı!)
   if (
     onTanilar.length === 0 ||
     (templateMerge?.manualOverrideActive && templateMerge.primaryTemplateId !== 'age')
   ) {
     if (templateMerge) {
       const tpl = templateMerge.primaryTemplate;
-      // Manuel şablon seçildiyse birincil şablon tanısını en başa koy
+      const lowerVoice = state.normalizedTranscript.toLocaleLowerCase('tr-TR');
+      const dictatedSupport =
+        state.extractedSymptoms.length > 0
+          ? [...state.extractedSymptoms]
+          : [tpl.title];
+      if (state.extractedDuration && state.extractedDuration !== 'Belirtilmedi') {
+        dictatedSupport.push(`Şikayet süresi: ${state.extractedDuration}`);
+      }
+
       onTanilar.unshift({
         id: `diag_tpl_${tpl.id}`,
         ad: tpl.icd10Suggestion.name,
         icd10: tpl.icd10Suggestion.code,
         olasilik: 'yüksek',
-        destekleyen_bulgular:
-          state.extractedSymptoms.length > 0
-            ? state.extractedSymptoms
-            : [tpl.title],
+        destekleyen_bulgular: dictatedSupport,
         celisen_veya_eksik_bulgular: templateMerge.mergedExamFields
           .filter((f) => f.isUnfilled)
           .slice(0, 2)
@@ -309,23 +319,271 @@ function buildDeterministicModuleA(
         otc_aday_idleri: [],
         durum: 'bekliyor',
       });
+
+      // Eşlik eden ikincil şablon algılandıysa doğrudan 2. ön tanı olarak ekle
+      if (
+        templateMerge.secondaryTemplate &&
+        !onTanilar.some((d) => d.id === `diag_tpl_${templateMerge.secondaryTemplate!.id}`)
+      ) {
+        const sec = templateMerge.secondaryTemplate;
+        onTanilar.push({
+          id: `diag_tpl_${sec.id}`,
+          ad: sec.icd10Suggestion.name,
+          icd10: sec.icd10Suggestion.code,
+          olasilik: 'orta',
+          destekleyen_bulgular: dictatedSupport,
+          celisen_veya_eksik_bulgular: ['Fizik muayene ile eşlik eden odak teyit edilmelidir'],
+          ayirici_tanida_dislanmasi_gerekenler: sec.redFlagRules.map((r) => r.condition),
+          klinik_not: sec.prescriptionAProtocol.indicationCriteriaTr,
+          antibiyotik_aday_idleri: [],
+          otc_aday_idleri: [],
+          durum: 'bekliyor',
+        });
+      }
+
+      // Her muayenede en az 2 sesli veriye uyumlu ön tanı garanti et
+      if (onTanilar.length < 2) {
+        const buildSecondaryDifferential = (): PreliminaryDiagnosis => {
+          switch (tpl.id) {
+            case 'urti': {
+              const hasProlonged =
+                state.hasFever && /([3-9]|\d{2})\s*gün/.test(lowerVoice);
+              if (lowerVoice.includes('boğaz') || lowerVoice.includes('bademcik')) {
+                return {
+                  id: 'diag_diff_urti_tons',
+                  ad: 'Akut Tonsillofarenjit (Viral / GAS Ayırıcı Ön Tanısı)',
+                  icd10: 'J03.9',
+                  olasilik: 'orta',
+                  destekleyen_bulgular: dictatedSupport,
+                  celisen_veya_eksik_bulgular: ['Orofarenks eksüdası ve Hızlı Strep A sonucu bekleniyor'],
+                  ayirici_tanida_dislanmasi_gerekenler: ['GAS tonsillofarenjiti', 'Peritonsiller apse'],
+                  antibiyotik_aday_idleri: [],
+                  otc_aday_idleri: [],
+                  durum: 'bekliyor',
+                };
+              }
+              if (hasProlonged) {
+                return {
+                  id: 'diag_diff_urti_sinusitis',
+                  ad: 'Uzamış Ateşle Seyreden Akut Rinosinüzit / Sekonder Bakteriyel Enfeksiyon Ön Tanısı',
+                  icd10: 'J01.9',
+                  olasilik: 'orta',
+                  destekleyen_bulgular: dictatedSupport,
+                  celisen_veya_eksik_bulgular: ['Ateşin 3–5 günü aşması nedeniyle sekonder odak (AOM, İYE, pnömoni) dışlanmalıdır'],
+                  ayirici_tanida_dislanmasi_gerekenler: ['Akut otitis media', 'Alt solunum yolu enfeksiyonu', 'İdrar yolu enfeksiyonu'],
+                  antibiyotik_aday_idleri: [],
+                  otc_aday_idleri: [],
+                  durum: 'bekliyor',
+                };
+              }
+              return {
+                id: 'diag_diff_urti_bronch',
+                ad: 'Akut Nazofarenjit / Akut Viral Bronşit Ayırıcı Ön Tanısı',
+                icd10: 'J20.9',
+                olasilik: 'orta',
+                destekleyen_bulgular: dictatedSupport,
+                celisen_veya_eksik_bulgular: ['Akciğer oskültasyonu ve otoskopi ile alt solunum/kulak tutulumu dışlanmalıdır'],
+                ayirici_tanida_dislanmasi_gerekenler: ['Akut otitis media', 'Alerjik rinit', 'Toplum kökenli pnömoni'],
+                antibiyotik_aday_idleri: [],
+                otc_aday_idleri: [],
+                durum: 'bekliyor',
+              };
+            }
+            case 'tonsillopharyngitis':
+              return {
+                id: 'diag_diff_tons_viral',
+                ad: 'Akut Viral Farenjit / Üst Solunum Yolu Enfeksiyonu (Adenovirüs / EBV) Ön Tanısı',
+                icd10: 'J02.9',
+                olasilik: 'orta',
+                destekleyen_bulgular: dictatedSupport,
+                celisen_veya_eksik_bulgular: ['Hızlı Strep A antijen testi / boğaz kültürü ile bakteriyel-viral ayrım yapılır'],
+                ayirici_tanida_dislanmasi_gerekenler: ['Enfeksiyöz mononükleoz (EBV)', 'Kızıl (GAS)', 'Peritonsiller apse'],
+                antibiyotik_aday_idleri: [],
+                otc_aday_idleri: [],
+                durum: 'bekliyor',
+              };
+            case 'bronchiolitis':
+              return {
+                id: 'diag_diff_bron_wheeze',
+                ad: 'Viral Tetikli Hışıltı (Reaktif Hava Yolu) / Toplum Kökenli Pnömoni Ayırıcı Ön Tanısı',
+                icd10: 'R06.2',
+                olasilik: 'orta',
+                destekleyen_bulgular: dictatedSupport,
+                celisen_veya_eksik_bulgular: ['SpO2, fokal krepitan ral ve yüksek ateş varlığı muayene ile değerlendirilir'],
+                ayirici_tanida_dislanmasi_gerekenler: ['Bakteriyel pnömoni', 'Yabancı cisim aspirasyonu', 'Konjenital hava yolu anomalisi'],
+                antibiyotik_aday_idleri: [],
+                otc_aday_idleri: [],
+                durum: 'bekliyor',
+              };
+            case 'aom':
+              return {
+                id: 'diag_diff_aom_ome',
+                ad: 'Efüzyonlu Otitis Media (Seröz Otit) / ÜSYE İlişkili Östaki Disfonksiyonu Ön Tanısı',
+                icd10: 'H65.9',
+                olasilik: 'orta',
+                destekleyen_bulgular: dictatedSupport,
+                celisen_veya_eksik_bulgular: ['Timpanik membran bombeliği ve mobilite kaybı otoskopi ile ayırt edilir'],
+                ayirici_tanida_dislanmasi_gerekenler: ['Eksternal otit', 'Akut mastoidit'],
+                antibiyotik_aday_idleri: [],
+                otc_aday_idleri: [],
+                durum: 'bekliyor',
+              };
+            case 'exanthem':
+              return {
+                id: 'diag_diff_ex_drug',
+                ad: 'İlaç Erüpsiyonu / Skarlatiniform (Kızıl) Döküntü Ayırıcı Ön Tanısı',
+                icd10: 'L27.0',
+                olasilik: 'orta',
+                destekleyen_bulgular: dictatedSupport,
+                celisen_veya_eksik_bulgular: ['Diaskopi (basmakla solma), mukoza kontrolü ve son 14 günlük ilaç öyküsü doğrulanmalıdır'],
+                ayirici_tanida_dislanmasi_gerekenler: ['Meningokoksemi (peteşi/purpura)', 'Kawasaki hastalığı', 'Alerjik ürtiker'],
+                antibiyotik_aday_idleri: [],
+                otc_aday_idleri: [],
+                durum: 'bekliyor',
+              };
+            case 'urticaria':
+              return {
+                id: 'diag_diff_urt_allergic',
+                ad: 'Alerjik Kontakt Dermatit / İlaç veya Besin İlişkili Aşırı Duyarlılık Reaksiyonu Ön Tanısı',
+                icd10: 'L23.9',
+                olasilik: 'düşük',
+                destekleyen_bulgular: dictatedSupport,
+                celisen_veya_eksik_bulgular: ['Lezyonların 24 saat içinde iz bırakmadan yer değiştirmesi ve tetikleyici maruziyeti sorgulanır'],
+                ayirici_tanida_dislanmasi_gerekenler: ['Anafilaksi / Anjiyoödem', 'Ürtikeryal vaskülit', 'Eritema multiforme'],
+                antibiyotik_aday_idleri: [],
+                otc_aday_idleri: [],
+                durum: 'bekliyor',
+              };
+            case 'conjunctivitis':
+              return {
+                id: 'diag_diff_conj_allergic',
+                ad:
+                  state.weightAge.yasAy !== null && state.weightAge.yasAy < 12
+                    ? 'Nazolakrimal Kanal Tıkanıklığı / Viral Konjonktivit Ayırıcı Ön Tanısı'
+                    : 'Alerjik veya Viral Konjonktivit Ayırıcı Ön Tanısı',
+                icd10: state.weightAge.yasAy !== null && state.weightAge.yasAy < 12 ? 'H04.5' : 'H10.1',
+                olasilik: 'orta',
+                destekleyen_bulgular: dictatedSupport,
+                celisen_veya_eksik_bulgular: ['Sekresyon niteliği (pürülan/sulu), kaşıntı ve kornea saydamlığı muayene ile ayrılır'],
+                ayirici_tanida_dislanmasi_gerekenler: ['Periorbital selülit', 'Keratit', 'Konjonktivit-Otit sendromu'],
+                antibiyotik_aday_idleri: [],
+                otc_aday_idleri: [],
+                durum: 'bekliyor',
+              };
+            case 'uti':
+              return {
+                id: 'diag_diff_uti_upper',
+                ad: state.hasFever
+                  ? 'Akut Piyelonefrit (Üst İdrar Yolu Enfeksiyonu) Ayırıcı Ön Tanısı'
+                  : 'Vulvovajinit / Lokal Üretral İrritasyon Ayırıcı Ön Tanısı',
+                icd10: state.hasFever ? 'N10' : 'N76.0',
+                olasilik: 'orta',
+                destekleyen_bulgular: dictatedSupport,
+                celisen_veya_eksik_bulgular: ['TİT, antibiyotik öncesi steril idrar kültürü ve KVAH muayenesi ile kesinleştirilir'],
+                ayirici_tanida_dislanmasi_gerekenler: ['Akut piyelonefrit', 'Üriner taş / obstrüksiyon', 'Kabızlık ilişkili dizüri'],
+                antibiyotik_aday_idleri: [],
+                otc_aday_idleri: [],
+                durum: 'bekliyor',
+              };
+            case 'croup':
+              return {
+                id: 'diag_diff_croup_spasmodic',
+                ad: 'Spazmodik Krup / Akut Viral Larenjit Ayırıcı Ön Tanısı',
+                icd10: 'J04.0',
+                olasilik: 'orta',
+                destekleyen_bulgular: dictatedSupport,
+                celisen_veya_eksik_bulgular: ['İstirahat stridoru ve Westley skoru çocuğu ajite etmeden değerlendirilir'],
+                ayirici_tanida_dislanmasi_gerekenler: ['Akut epiglottit', 'Yabancı cisim aspirasyonu', 'Bakteriyel trakeit'],
+                antibiyotik_aday_idleri: [],
+                otc_aday_idleri: [],
+                durum: 'bekliyor',
+              };
+            case 'well_child':
+              return {
+                id: 'diag_diff_well_child_followup',
+                ad: 'Yaşa Özgü Büyüme, Gelişim, Profilaksi ve Bağışıklama İzlemi',
+                icd10: 'Z23',
+                olasilik: 'yüksek',
+                destekleyen_bulgular: [
+                  `Yaş: ${state.weightAge.yasEtiketi}`,
+                  'WHO persentil, CDC 2022 gelişim basamakları ve GBP/ÇEHAD aşı takibi',
+                ],
+                celisen_veya_eksik_bulgular: ['Aşı kartı ve tarama (GKD/işitme/görme) kayıtları teyit edilir'],
+                ayirici_tanida_dislanmasi_gerekenler: ['Büyüme duraksaması (<P3 / kanal düşüşü)', 'Gelişimsel gecikme'],
+                antibiyotik_aday_idleri: [],
+                otc_aday_idleri: [],
+                durum: 'bekliyor',
+              };
+            default:
+              return {
+                id: 'diag_diff_general_viral',
+                ad: 'Akut Viral Enfeksiyon / Non-spesifik Ateşli Tablo Ayırıcı Ön Tanısı',
+                icd10: 'B34.9',
+                olasilik: 'orta',
+                destekleyen_bulgular: dictatedSupport,
+                celisen_veya_eksik_bulgular: ['Fizik muayene ve odak değerlendirmesi bekleniyor'],
+                ayirici_tanida_dislanmasi_gerekenler: ['Gizli bakteriyel odak'],
+                antibiyotik_aday_idleri: [],
+                otc_aday_idleri: [],
+                durum: 'bekliyor',
+              };
+          }
+        };
+        onTanilar.push(buildSecondaryDifferential());
+      }
     } else {
-      onTanilar.push({
-        id: 'diag_genel_pediatrik',
-        ad: 'Akut Pediatrik Semptomatik Başvuru – Ek Anamnez Gerektiren Ön Tanı',
-        icd10: 'R69',
-        olasilik: 'orta',
-        destekleyen_bulgular:
-          state.extractedSymptoms.length > 0
-            ? state.extractedSymptoms
-            : ['Belirtilmedi'],
-        celisen_veya_eksik_bulgular: ['Ayrıntılı yakınma ve fizik muayene bulguları belirtilmedi'],
-        ayirici_tanida_dislanmasi_gerekenler: ['Akut enfeksiyöz odak araştırması'],
-        antibiyotik_aday_idleri: [],
-        otc_aday_idleri: ['otc_serum_fizyolojik'],
-        durum: 'bekliyor',
-      });
+      onTanilar.push(
+        {
+          id: 'diag_genel_pediatrik',
+          ad: 'Akut Pediatrik Semptomatik Başvuru – Ek Anamnez Gerektiren Ön Tanı',
+          icd10: 'R69',
+          olasilik: 'orta',
+          destekleyen_bulgular:
+            state.extractedSymptoms.length > 0
+              ? state.extractedSymptoms
+              : ['Belirtilmedi'],
+          celisen_veya_eksik_bulgular: ['Ayrıntılı yakınma ve fizik muayene bulguları belirtilmedi'],
+          ayirici_tanida_dislanmasi_gerekenler: ['Akut enfeksiyöz odak araştırması'],
+          antibiyotik_aday_idleri: [],
+          otc_aday_idleri: ['otc_serum_fizyolojik'],
+          durum: 'bekliyor',
+        },
+        {
+          id: 'diag_genel_viral',
+          ad: 'Akut Viral Enfeksiyon Ayırıcı Ön Tanısı',
+          icd10: 'B34.9',
+          olasilik: 'düşük',
+          destekleyen_bulgular:
+            state.extractedSymptoms.length > 0
+              ? state.extractedSymptoms
+              : ['Klinik değerlendirme bekleniyor'],
+          celisen_veya_eksik_bulgular: ['Fizik muayene ve vital bulgular tamamlanmalıdır'],
+          ayirici_tanida_dislanmasi_gerekenler: ['Bakteriyel enfeksiyon odağı'],
+          antibiyotik_aday_idleri: [],
+          otc_aday_idleri: [],
+          durum: 'bekliyor',
+        }
+      );
     }
+  }
+
+  // Son güvenlik ağı: hangi kombinasyon olursa olsun her muayenede en az 2 ön tanı bulunsun
+  if (onTanilar.length === 1) {
+    onTanilar.push({
+      id: 'diag_fallback_diff',
+      ad: 'Akut Viral Enfeksiyon / Destekleyici Ayırıcı Ön Tanı',
+      icd10: 'B34.9',
+      olasilik: 'düşük',
+      destekleyen_bulgular:
+        state.extractedSymptoms.length > 0
+          ? state.extractedSymptoms
+          : ['Klinik izlem'],
+      celisen_veya_eksik_bulgular: ['Fizik muayene bulguları ile ayırıcı tanı netleştirilir'],
+      ayirici_tanida_dislanmasi_gerekenler: ['Sekonder bakteriyel enfeksiyon'],
+      antibiyotik_aday_idleri: [],
+      otc_aday_idleri: [],
+      durum: 'bekliyor',
+    });
   }
 
   const kirmiziBayraklar = evaluateRedFlags(state);
@@ -425,20 +683,109 @@ function buildQuickGlance(
   receteA: PrescriptionDraftItem[],
   receteB: OtcDraftItem[],
   destekTedaviler: string[],
-  activeTemplateId?: ClinicalTemplateId
+  templateMerge?: TemplateMergeResult
 ): QuickGlanceSummary {
+  const activeTemplateId = templateMerge?.primaryTemplateId;
   const examNarrative = buildContextAlignedPhysicalExamNarrative(
     state,
     examTemplate,
     activeTemplateId
   );
 
+  // Hasta demografisi + aktif şablon + sesli yakınma ve ROS verilerinin temiz birleşimi
+  const demoParts: string[] = [];
+  if (moduleA.hasta_ozeti.yas !== 'Belirtilmedi') {
+    demoParts.push(`Yaş: ${moduleA.hasta_ozeti.yas}`);
+  }
+  if (moduleA.hasta_ozeti.cinsiyet !== 'Belirtilmedi') {
+    demoParts.push(moduleA.hasta_ozeti.cinsiyet);
+  }
+  if (moduleA.hasta_ozeti.kilo !== 'Belirtilmedi') {
+    demoParts.push(`Tartı: ${moduleA.hasta_ozeti.kilo}`);
+  }
+  const demoStr =
+    demoParts.length > 0 ? demoParts.join(', ') : 'Yaş/kilo henüz girilmedi';
+
+  const symptomPart =
+    moduleA.hasta_ozeti.ana_sikayet !== 'Belirtilmedi'
+      ? moduleA.hasta_ozeti.sure !== 'Belirtilmedi'
+        ? `${moduleA.hasta_ozeti.sure} süredir ${moduleA.hasta_ozeti.ana_sikayet}`
+        : moduleA.hasta_ozeti.ana_sikayet
+      : templateMerge?.primaryTemplate.title ?? 'Yakınma belirtilmedi';
+
+  const filledRos = (templateMerge?.mergedRosFields ?? [])
+    .filter((f) => !f.isUnfilled)
+    .map((f) => `${f.label}: ${f.value.replace(/^\[[DŞÇ]\]\s*/, '')}`);
+
+  const anamnezParts = [
+    `${demoStr}.`,
+    templateMerge ? `Şablon: ${templateMerge.primaryTemplate.title}.` : '',
+    `Yakınma: ${symptomPart}.`,
+    filledRos.length > 0 ? `Sistem sorgusu: ${filledRos.join('; ')}.` : '',
+    moduleA.hasta_ozeti.iliskili_oyku.ilaclar[0] !== 'Belirtilmedi'
+      ? `Önceki ilaç: ${moduleA.hasta_ozeti.iliskili_oyku.ilaclar.join(', ')}.`
+      : '',
+    moduleA.hasta_ozeti.iliskili_oyku.laboratuvar !== 'Belirtilmedi'
+      ? `Mevcut lab: ${moduleA.hasta_ozeti.iliskili_oyku.laboratuvar}.`
+      : '',
+  ].filter(Boolean);
+
+  // Fizik muayene özetinde hasta antropometri/persentil + şablon muayene anlatımı + dikte edilen şablon bulguları + klinik skor birleşir
+  const hasRealWeight =
+    state.weightAge.kiloKg !== null &&
+    state.weightAge.kiloKaynagi !== 'TAHMİNİ (WHO P50)';
+  let anthroSnippet = '';
+  if (
+    state.weightAge.yasAy !== null &&
+    (hasRealWeight ||
+      state.form.boyCm !== undefined ||
+      state.form.basCevresiCm !== undefined)
+  ) {
+    const gEval = computeGrowthEvaluation({
+      gender: state.weightAge.cinsiyet,
+      ageMonths: state.weightAge.yasAy,
+      correctedAgeMonths: state.weightAge.duzeltilmisYasAy,
+      useCorrectedAge: state.weightAge.prematureMi,
+      currentWeightKg: hasRealWeight ? state.weightAge.kiloKg ?? undefined : undefined,
+      currentLengthCm: state.form.boyCm,
+      currentHeadCm: state.form.basCevresiCm,
+      historyVisits: state.form.gecmisMuayeneler ?? [],
+    });
+    const aParts: string[] = [];
+    if (hasRealWeight && state.weightAge.kiloKg !== null) {
+      aParts.push(
+        `Tartı ${formatTrNumber(state.weightAge.kiloKg)} kg (${gEval.weightPercentileBand})`
+      );
+    }
+    if (state.form.boyCm !== undefined) {
+      aParts.push(
+        `Boy ${formatTrNumber(state.form.boyCm)} cm (${gEval.lengthPercentileBand})`
+      );
+    }
+    if (state.form.basCevresiCm !== undefined) {
+      aParts.push(
+        `BÇ ${formatTrNumber(state.form.basCevresiCm)} cm (${gEval.headPercentileBand})`
+      );
+    }
+    if (aParts.length > 0) {
+      anthroSnippet = `Antropometri: ${aParts.join(', ')}.`;
+    }
+  }
+
+  const scoreSnippet = templateMerge
+    ? `${templateMerge.clinicalScore.name}: ${templateMerge.clinicalScore.valueText}.`
+    : '';
+
+  const mergedExamSummary = [anthroSnippet, examNarrative, scoreSnippet]
+    .filter(Boolean)
+    .join(' ');
+
   return {
     onTanilar: moduleA.on_tanilar.map(
       (d) => `${d.duzenlenmisAd ?? d.ad} (${d.icd10} – ${d.olasilik})`
     ),
-    anamnezOzeti: `${moduleA.hasta_ozeti.yas}, ${moduleA.hasta_ozeti.kilo} (${moduleA.hasta_ozeti.kilo_kaynagi}); ${moduleA.hasta_ozeti.sure} süredir ${moduleA.hasta_ozeti.ana_sikayet}. Önceki ilaç: ${moduleA.hasta_ozeti.iliskili_oyku.ilaclar.join(', ')}. Lab: ${moduleA.hasta_ozeti.iliskili_oyku.laboratuvar}.`,
-    muayeneBulgulari: examNarrative,
+    anamnezOzeti: anamnezParts.join(' '),
+    muayeneBulgulari: mergedExamSummary,
     ilacOnerileri: [
       ...receteA.map(
         (r) =>
@@ -1279,7 +1626,7 @@ export async function generateClinicalPackageParallel(params: {
     rxDraft.receteA,
     mergedReceteB,
     destekTedaviler,
-    templateMergedOut.merge.primaryTemplateId
+    templateMergedOut.merge
   );
 
   const firstOutputMs = performance.now();
@@ -1853,7 +2200,8 @@ export function updatePackageWeightAndRecalculate(params: {
       params.pkg.examTemplate,
       recalc.receteA,
       recalc.receteB,
-      params.pkg.destekTedaviler
+      params.pkg.destekTedaviler,
+      params.pkg.templateMerge
     ),
     receteA: recalc.receteA,
     receteB: recalc.receteB,
